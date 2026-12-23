@@ -30,7 +30,7 @@ export interface Relacion { tipo: 'vigila' | 'elige' | 'trabaja'; de: string; fr
 
 export const grupos: Grupo[] = [
   { id: 'ejecutiva', hace: 'Gobierna', nombre: 'Rama ejecutiva', resumen: 'Dirige el país y cumple lo que dicen las leyes.', ejemplo: 'Paga hospitales, colegios y carreteras.' },
-  { id: 'legislativa', hace: 'Hace las leyes', nombre: 'Rama legislativa · Congreso', resumen: 'Discute y aprueba las reglas que cumplimos todos.', ejemplo: 'Decide cuánto se paga de impuestos.' },
+  { id: 'legislativa', hace: 'Hace las leyes', nombre: 'Rama legislativa', resumen: 'Discute y aprueba las reglas que cumplimos todos.', ejemplo: 'Decide cuánto se paga de impuestos.' },
   { id: 'judicial', hace: 'Hace justicia', nombre: 'Rama judicial', resumen: 'Resuelve los conflictos y castiga los delitos.', ejemplo: 'Responde cuando pones una tutela.' },
   { id: 'control', hace: 'Vigila', nombre: 'Órganos de control', resumen: 'Revisan que los funcionarios hagan bien su trabajo.', ejemplo: 'Investigan si alguien usó mal el dinero público.' },
   { id: 'electoral', hace: 'Cuida tu voto', nombre: 'Organización electoral', resumen: 'Organiza las elecciones y cuenta los votos.', ejemplo: 'También te entrega la cédula.' },

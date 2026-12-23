@@ -20,44 +20,43 @@ const FLECHA = '<svg viewBox="0 0 16 16" class="size-4 shrink-0 text-tinta-3" fi
 const marco = (a: Aspecto, clase: string) => `<span class="retrato overflow-hidden ${clase}">${dibujarRetrato(a)}</span>`;
 const retrato = (c: Cargo, clase: string) => marco(personas[c.id]!.aspecto, clase);
 
-const tarjetaGrupo = (g: Grupo) => `<button type="button" data-grupo="${g.id}" class="ficha flex flex-col p-5 text-left">
-  ${dibujo(g.id, 'size-9 text-tinta')}
-  <span class="mt-4 text-2xl leading-tight font-semibold tracking-tight text-tinta">${g.hace}</span>
-  <span class="mt-2 text-base text-tinta-2">${g.resumen}</span>
-  <span class="mt-2 mb-5 text-tinta-3">Por ejemplo: ${g.ejemplo[0]!.toLowerCase()}${g.ejemplo.slice(1)}</span>
-  <span class="mt-auto flex items-center gap-1 font-medium text-tinta">Ver quiénes son ${FLECHA}</span></button>`;
+const tarjetaGrupo = (g: Grupo) => `<li class="grid"><button type="button" data-grupo="${g.id}" class="ficha flex flex-col p-5 text-left sm:min-h-104">
+  ${dibujo(g.id, 'size-12 text-tinta')}
+  <span class="mt-6 text-2xl leading-tight font-semibold tracking-tight text-tinta">${g.hace}</span>
+  <span class="mt-1 text-tinta-3">${g.nombre}</span>
+  <span class="mt-4 text-base text-tinta-2">${g.resumen}</span>
+  <span class="mt-3 mb-6 text-base text-tinta-3">${g.ejemplo}</span>
+  <span class="mt-auto flex items-center gap-1 text-base font-medium text-tinta">Entrar ${FLECHA}</span></button></li>`;
 
+// La entrada son solo las tarjetas: todo lo demás está dentro de cada una.
 const inicio = () => `
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-    <h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">¿Quién manda en Colombia?</h2>
-    <span class="etiqueta">Personas inventadas</span>
-  </div>
-  <p class="mt-2 max-w-prose text-base text-tinta-2">Nadie manda solo. El poder se reparte en tres partes, para que ninguna abuse. Toca una para conocerla.</p>
-  <div class="mt-5 grid gap-3 md:grid-cols-3">${grupos.slice(0, 3).map(tarjetaGrupo).join('')}</div>
+  <h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">Ramas del poder</h2>
+  <ul class="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">${grupos.map(tarjetaGrupo).join('')}</ul>`;
 
-  <h3 class="mt-10 text-xl font-semibold">Y otros dos grupos los cuidan</h3>
-  <div class="mt-4 grid gap-3 md:grid-cols-2">${grupos.slice(3).map(tarjetaGrupo).join('')}</div>
-
-  <h3 class="mt-10 text-xl font-semibold">Así trabajan juntos en una ley</h3>
+const recorridoLey = () => `
+  <h3 class="mt-10 text-xl font-semibold">Así se hace una ley</h3>
   <ol class="tarjeta mt-4 divide-y divide-linea px-5">
     ${historia.map((p, i) => `<li class="flex items-center gap-4 py-4"><span class="retrato size-9">${i + 1}</span>
       <span class="text-base"><strong class="font-semibold text-tinta">${p.quien}</strong> ${p.hace}</span></li>`).join('')}
-  </ol>
+  </ol>`;
 
-  <h3 class="mt-10 text-xl font-semibold">¿A quién acudo si…?</h3>
+function acudir(g: Grupo) {
+  const suyas = ayudas.filter((a) => porId.get(a.cargo)!.grupo === g.id);
+  return suyas.length ? `
+  <h3 class="mt-10 text-xl font-semibold">Acude aquí si…</h3>
   <ul class="mt-4 grid gap-3 md:grid-cols-2">
-    ${ayudas.map((a) => `<li><button type="button" data-cargo="${a.cargo}" class="ficha flex w-full items-center gap-4 p-4 text-left">
+    ${suyas.map((a) => `<li><button type="button" data-cargo="${a.cargo}" class="ficha flex w-full items-center gap-4 p-4 text-left">
       <span class="min-w-0 flex-1"><span class="block text-base text-tinta-2">${a.pasa}</span><span class="block text-base font-semibold text-tinta">${porId.get(a.cargo)!.oficina}</span></span>${FLECHA}</button></li>`).join('')}
-  </ul>
-  <p class="mt-8 text-xs text-tinta-3">Explicación simplificada de la <a class="enlace" href="http://www.secretariasenado.gov.co/constitucion-politica" target="_blank" rel="noreferrer">Constitución de 1991</a>: faltan entidades y excepciones. Las personas son inventadas.</p>`;
+  </ul>` : '';
+}
 
 const camino = (pasos: string) => `<nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${pasos}</nav>`;
 const ATRAS = '<svg viewBox="0 0 16 16" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4 6 8l4 4" /></svg>';
 
 const pantallaGrupo = (g: Grupo) => `
-  ${camino(`<button type="button" data-inicio class="boton min-h-11">${ATRAS}Volver al inicio</button>`)}
+  ${camino(`<button type="button" data-inicio class="boton min-h-11">${ATRAS}Volver a las ramas</button>`)}
   <div class="flex items-start gap-4">${dibujo(g.id, 'size-10 shrink-0 text-tinta')}
-    <div><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${g.hace}</h2><p class="text-tinta-3">${g.nombre}</p></div></div>
+    <div><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${g.hace}</h2><p class="text-tinta-3">${g.nombre}</p></div><span class="etiqueta mt-1.5 whitespace-nowrap">Personas inventadas</span></div>
   <p class="mt-4 max-w-prose text-base text-tinta-2">${g.resumen} Toca una persona para saber más.</p>
   <ul class="mt-5 grid gap-3 md:grid-cols-2">
     ${cargos.filter((c) => c.grupo === g.id).map((c) => `<li class="grid"><button type="button" data-cargo="${c.id}" class="ficha flex items-center gap-4 p-4 text-left">
@@ -65,7 +64,9 @@ const pantallaGrupo = (g: Grupo) => `
       <span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.persona}</span>
         <span class="block text-tinta-2">${c.cargo} · ${c.oficina}</span>
         <span class="mt-1.5 block text-base text-tinta-2">${c.trabajo}</span></span>${FLECHA}</button></li>`).join('')}
-  </ul>`;
+  </ul>
+  ${g.id === 'legislativa' ? recorridoLey() : ''}${acudir(g)}
+  <p class="mt-8 text-xs text-tinta-3">Explicación simplificada de la <a class="enlace" href="http://www.secretariasenado.gov.co/constitucion-politica" target="_blank" rel="noreferrer">Constitución de 1991</a>: faltan entidades y excepciones. Las personas son inventadas.</p>`;
 
 function pantallaCargo(c: Cargo) {
   const g = grupos.find((x) => x.id === c.grupo)!;
@@ -128,9 +129,9 @@ function pantallaCargo(c: Cargo) {
     </div>`;
 }
 
-export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => void } {
+export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => void; reiniciar: () => void } {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra mx-auto max-w-6xl';
   el.innerHTML = inicio();
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
@@ -148,6 +149,7 @@ export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => voi
   });
   return {
     el,
+    reiniciar: () => { el.innerHTML = inicio(); },
     abrirCargo(id) {
       el.innerHTML = pantallaCargo(porId.get(id)!);
       el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
