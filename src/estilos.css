@@ -85,21 +85,14 @@
 
   .etiqueta { @apply rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
 
-  /* Esquema del poder: las líneas pasan por detrás de los cargos. */
   .retrato { @apply grid shrink-0 place-items-center rounded-full bg-relleno-2 font-semibold text-tinta; }
-  .nodo {
-    @apply relative z-2 flex w-full items-center gap-3 rounded-[12px] border border-linea-2 bg-[#181818] p-2.5 text-left;
-    transition: background var(--rapida), border-color var(--rapida);
-  }
-  .nodo > * { transition: opacity var(--rapida); }
-  .nodo:hover, .nodo:active { @apply bg-relleno-2; }
-  .nodo.conectado { border-color: rgb(255 255 255 / 0.5); }
-  .nodo.lejano:not(:hover, :focus-visible) > * { opacity: 0.6; }
-  .nodo[aria-pressed='true'] { @apply border-primario bg-primario; }
-  /* Gana a los colores puestos en cada texto. */
-  .nodo[aria-pressed='true'] :not(.retrato, .retrato *) { color: var(--color-sobre-primario) !important; }
-  .nodo[aria-pressed='true'] .retrato { @apply bg-sobre-primario; }
-  .conexion { fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+  .portada { background: linear-gradient(90deg, rgb(255 255 255 / 0.05), transparent), repeating-linear-gradient(60deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 14px), var(--color-relleno); }
+  /* Línea de tiempo: un punto por paso y una línea hasta el siguiente. */
+  .paso { @apply relative pb-6 pl-7 last:pb-0; }
+  .paso::before { content: ''; @apply absolute top-1.5 left-0 size-3 rounded-full border-2 border-adorno bg-panel; }
+  .paso:not(:last-child)::after { content: ''; @apply absolute top-6 bottom-0 left-[5px] w-px bg-linea-2; }
+  .paso:first-child::before { @apply border-tinta bg-tinta; }
 
   .ficha { @apply rounded-tarjeta border border-linea bg-panel; transition: background var(--rapida), border-color var(--rapida); }
   .ficha:hover { @apply border-linea-2 bg-[#181818]; }

@@ -1,182 +1,202 @@
-// Cómo se organiza el poder público en Colombia, resumido de la Constitución
-// de 1991. Los NOMBRES de las personas son inventados: solo prueban el diseño.
+// Cómo se organiza el poder en Colombia, contado en palabras sencillas a partir
+// de la Constitución de 1991. Los NOMBRES de las personas son inventados.
 
-export type GrupoId = 'ciudadania' | 'ejecutiva' | 'legislativa' | 'judicial' | 'control' | 'electoral';
+export type GrupoId = 'ejecutiva' | 'legislativa' | 'judicial' | 'control' | 'electoral';
 
-export interface Grupo { id: GrupoId; nombre: string; lema: string }
+export interface Grupo {
+  id: GrupoId;
+  /** Lo que hace, en dos o tres palabras: es el título grande. */
+  hace: string;
+  /** Su nombre oficial. */
+  nombre: string;
+  resumen: string;
+  ejemplo: string;
+}
 
 export interface Cargo {
   id: string;
   grupo: GrupoId;
-  /** Nombre de la institución. */
+  persona: string;
+  cargo: string;
   oficina: string;
-  /** Persona de ejemplo y su cargo; la ciudadanía no tiene. */
-  persona?: string;
-  cargo?: string;
-  objetivo: string;
+  trabajo: string;
   tareas: string[];
-  llega?: string;
-  periodo?: string;
+  llega: string;
+  dura: string;
 }
 
-/** Lo que un cargo hace frente a otros. Se lee: «de» + acción + «a». */
-export interface Relacion { de: string; accion: string; a: string }
+/** Se lee: «de» + frase + «a». */
+export interface Relacion { tipo: 'vigila' | 'elige' | 'trabaja'; de: string; frase: string; a: string }
 
 export const grupos: Grupo[] = [
-  { id: 'ejecutiva', nombre: 'Rama ejecutiva', lema: 'Gobierna y ejecuta las leyes' },
-  { id: 'legislativa', nombre: 'Rama legislativa', lema: 'Hace las leyes y vigila al Gobierno' },
-  { id: 'judicial', nombre: 'Rama judicial', lema: 'Resuelve conflictos y aplica justicia' },
-  { id: 'control', nombre: 'Órganos de control', lema: 'Vigilan a quienes ejercen el poder' },
-  { id: 'electoral', nombre: 'Organización electoral', lema: 'Organiza y cuida las elecciones' },
+  { id: 'ejecutiva', hace: 'Gobierna', nombre: 'Rama ejecutiva', resumen: 'Dirige el país y cumple lo que dicen las leyes.', ejemplo: 'Paga hospitales, colegios y carreteras.' },
+  { id: 'legislativa', hace: 'Hace las leyes', nombre: 'Rama legislativa · Congreso', resumen: 'Discute y aprueba las reglas que cumplimos todos.', ejemplo: 'Decide cuánto se paga de impuestos.' },
+  { id: 'judicial', hace: 'Hace justicia', nombre: 'Rama judicial', resumen: 'Resuelve los conflictos y castiga los delitos.', ejemplo: 'Responde cuando pones una tutela.' },
+  { id: 'control', hace: 'Vigila', nombre: 'Órganos de control', resumen: 'Revisan que los funcionarios hagan bien su trabajo.', ejemplo: 'Investigan si alguien usó mal el dinero público.' },
+  { id: 'electoral', hace: 'Cuida tu voto', nombre: 'Organización electoral', resumen: 'Organiza las elecciones y cuenta los votos.', ejemplo: 'También te entrega la cédula.' },
 ];
 
 export const cargos: Cargo[] = [
   {
-    id: 'ciudadania', grupo: 'ciudadania', oficina: 'Ciudadanía',
-    objetivo: 'Es de donde viene todo el poder público. Lo ejerce directamente o por medio de quienes elige.',
-    tareas: ['Vota para elegir a sus representantes', 'Participa en referendos, consultas y cabildos', 'Puede pedir la revocatoria de alcaldes y gobernadores', 'Defiende sus derechos con la acción de tutela'],
+    id: 'presidencia', grupo: 'ejecutiva', persona: 'Lucía Arbeláez Tovar', cargo: 'Presidenta', oficina: 'Presidencia de la República',
+    trabajo: 'Dirige el país y lo representa ante el mundo.',
+    tareas: ['Escoge a los ministros', 'Firma las leyes y las pone en marcha', 'Manda sobre el Ejército y la Policía', 'Habla con otros países'],
+    llega: 'La gente la elige con su voto.', dura: '4 años. No puede repetir.',
+  },
+  {
+    id: 'vicepresidencia', grupo: 'ejecutiva', persona: 'Tomás Quiñones Vela', cargo: 'Vicepresidente', oficina: 'Vicepresidencia de la República',
+    trabajo: 'Toma el lugar de la Presidenta si ella falta.',
+    tareas: ['Reemplaza a la Presidenta cuando no puede estar', 'Cumple los encargos que ella le da'],
+    llega: 'La gente lo elige con el mismo voto de la Presidencia.', dura: '4 años.',
+  },
+  {
+    id: 'ministerios', grupo: 'ejecutiva', persona: 'Irene Solano Bustos', cargo: 'Ministra', oficina: 'Ministerios',
+    trabajo: 'Se encarga de un tema del país, como la salud o la educación.',
+    tareas: ['Decide cómo mejorar su tema', 'Usa el dinero que le toca a ese tema', 'Propone leyes nuevas al Congreso'],
+    llega: 'La escoge la Presidenta.', dura: 'Hasta que la Presidenta decida cambiarla.',
+  },
+  {
+    id: 'gobernaciones', grupo: 'ejecutiva', persona: 'Ramiro Castañeda Luna', cargo: 'Gobernador', oficina: 'Gobernaciones',
+    trabajo: 'Dirige un departamento.',
+    tareas: ['Apoya a los municipios de su departamento', 'Cuida las vías y los hospitales del departamento', 'Ayuda a mantener la seguridad'],
+    llega: 'Lo elige la gente de su departamento.', dura: '4 años. No puede repetir enseguida.',
+  },
+  {
+    id: 'alcaldias', grupo: 'ejecutiva', persona: 'Yolanda Mestizo Parra', cargo: 'Alcaldesa', oficina: 'Alcaldías',
+    trabajo: 'Dirige un municipio. Es la autoridad más cercana a ti.',
+    tareas: ['Se ocupa del agua, la basura y las calles', 'Cuida los colegios y parques del municipio', 'Dirige la Policía en su municipio'],
+    llega: 'La elige la gente de su municipio.', dura: '4 años. No puede repetir enseguida.',
   },
 
   {
-    id: 'presidencia', grupo: 'ejecutiva', oficina: 'Presidencia', persona: 'Lucía Arbeláez Tovar', cargo: 'Presidenta de la República',
-    objetivo: 'Dirigir el Gobierno y representar al país.',
-    tareas: ['Es jefa de Estado y de Gobierno', 'Dirige las relaciones con otros países', 'Comanda las Fuerzas Militares y la Policía', 'Firma las leyes y las hace cumplir'],
-    llega: 'Voto popular', periodo: '4 años, sin reelección',
+    id: 'senado', grupo: 'legislativa', persona: 'Amparo Riascos Mena', cargo: 'Senadora', oficina: 'Senado',
+    trabajo: 'Hace leyes pensando en todo el país.',
+    tareas: ['Discute y vota las leyes', 'Pide cuentas al Gobierno', 'Elige a algunos jueces y vigilantes del Estado'],
+    llega: 'La elige gente de todo el país.', dura: '4 años. Puede volver a presentarse.',
   },
   {
-    id: 'vicepresidencia', grupo: 'ejecutiva', oficina: 'Vicepresidencia', persona: 'Tomás Quiñones Vela', cargo: 'Vicepresidente de la República',
-    objetivo: 'Reemplazar a quien ocupa la Presidencia cuando falte.',
-    tareas: ['Asume la Presidencia en ausencias temporales o definitivas', 'Cumple las misiones que le encargue la Presidencia'],
-    llega: 'Voto popular, en la misma fórmula de la Presidencia', periodo: '4 años',
-  },
-  {
-    id: 'ministerios', grupo: 'ejecutiva', oficina: 'Ministerios', persona: 'Irene Solano Bustos', cargo: 'Ministra de Hacienda',
-    objetivo: 'Convertir el plan de gobierno en políticas para cada sector.',
-    tareas: ['Dirigen sectores como salud, educación o hacienda', 'Presentan proyectos de ley al Congreso', 'Ejecutan el presupuesto de su sector'],
-    llega: 'Nombramiento de la Presidencia', periodo: 'Sin plazo fijo',
-  },
-  {
-    id: 'territorios', grupo: 'ejecutiva', oficina: 'Gobernaciones y alcaldías', persona: 'Ramiro Castañeda Luna', cargo: 'Gobernador departamental',
-    objetivo: 'Gobernar cada departamento y cada municipio.',
-    tareas: ['Prestan servicios locales como agua, vías y colegios', 'Ejecutan su propio plan de desarrollo', 'Mantienen el orden público en su territorio'],
-    llega: 'Voto popular', periodo: '4 años, sin reelección inmediata',
+    id: 'camara', grupo: 'legislativa', persona: 'Julián Ospina Carrillo', cargo: 'Representante', oficina: 'Cámara de Representantes',
+    trabajo: 'Hace leyes en nombre de su departamento.',
+    tareas: ['Discute y vota las leyes', 'Es el primero en estudiar los impuestos', 'Pide cuentas al Gobierno'],
+    llega: 'Lo elige, casi siempre, la gente de su departamento.', dura: '4 años. Puede volver a presentarse.',
   },
 
   {
-    id: 'senado', grupo: 'legislativa', oficina: 'Senado', persona: 'Amparo Riascos Mena', cargo: 'Presidenta del Senado',
-    objetivo: 'Hacer las leyes con una mirada de todo el país.',
-    tareas: ['Debate y aprueba leyes', 'Puede reformar la Constitución junto con la Cámara', 'Hace control político al Gobierno', 'Aprueba los ascensos de los altos mandos militares'],
-    llega: 'Voto popular en todo el país', periodo: '4 años; su presidencia rota cada año',
+    id: 'constitucional', grupo: 'judicial', persona: 'Beatriz Montoya Prada', cargo: 'Magistrada', oficina: 'Corte Constitucional',
+    trabajo: 'Cuida la Constitución, que es la regla más importante del país.',
+    tareas: ['Puede tumbar una ley que vaya contra la Constitución', 'Revisa las tutelas', 'Protege los derechos de todos'],
+    llega: 'La elige el Senado entre tres candidatos.', dura: '8 años. No puede repetir.',
   },
   {
-    id: 'camara', grupo: 'legislativa', oficina: 'Cámara de Representantes', persona: 'Julián Ospina Carrillo', cargo: 'Presidente de la Cámara',
-    objetivo: 'Hacer las leyes en nombre de cada departamento.',
-    tareas: ['Debate y aprueba leyes', 'Estudia primero los proyectos sobre impuestos', 'Hace control político al Gobierno', 'Investiga y acusa a los más altos funcionarios'],
-    llega: 'Voto popular, sobre todo por departamento', periodo: '4 años; su presidencia rota cada año',
-  },
-
-  {
-    id: 'constitucional', grupo: 'judicial', oficina: 'Corte Constitucional', persona: 'Beatriz Montoya Prada', cargo: 'Presidenta de la Corte Constitucional',
-    objetivo: 'Cuidar que se respete la Constitución.',
-    tareas: ['Decide si una ley va contra la Constitución', 'Revisa los fallos de tutela', 'Revisa los tratados internacionales'],
-    llega: 'Elección del Senado, de ternas', periodo: '8 años, sin reelección',
+    id: 'suprema', grupo: 'judicial', persona: 'Germán Villota Reyes', cargo: 'Magistrado', oficina: 'Corte Suprema de Justicia',
+    trabajo: 'Tiene la última palabra en delitos, trabajo y pleitos entre personas.',
+    tareas: ['Revisa decisiones de otros jueces', 'Juzga a los congresistas'],
+    llega: 'Lo elige la misma Corte, de una lista de candidatos.', dura: '8 años. No puede repetir.',
   },
   {
-    id: 'suprema', grupo: 'judicial', oficina: 'Corte Suprema de Justicia', persona: 'Germán Villota Reyes', cargo: 'Presidente de la Corte Suprema',
-    objetivo: 'Ser la última palabra en casos civiles, laborales y penales.',
-    tareas: ['Revisa sentencias de los tribunales', 'Juzga a congresistas y otros altos funcionarios', 'Unifica cómo se interpreta la ley'],
-    llega: 'Elección de la propia Corte, de una lista', periodo: '8 años, sin reelección',
+    id: 'consejo-estado', grupo: 'judicial', persona: 'Nohora Peñaranda Gil', cargo: 'Consejera', oficina: 'Consejo de Estado',
+    trabajo: 'Decide cuando una persona tiene un pleito con el Estado.',
+    tareas: ['Resuelve demandas contra entidades públicas', 'Puede frenar decisiones ilegales del Gobierno', 'Le da consejos legales al Gobierno'],
+    llega: 'La elige el mismo Consejo, de una lista de candidatos.', dura: '8 años. No puede repetir.',
   },
   {
-    id: 'consejo-estado', grupo: 'judicial', oficina: 'Consejo de Estado', persona: 'Nohora Peñaranda Gil', cargo: 'Presidenta del Consejo de Estado',
-    objetivo: 'Resolver los conflictos entre las personas y el Estado.',
-    tareas: ['Decide si los actos del Gobierno son legales', 'Resuelve demandas contra entidades públicas', 'Asesora al Gobierno en asuntos jurídicos'],
-    llega: 'Elección del propio Consejo, de una lista', periodo: '8 años, sin reelección',
+    id: 'judicatura', grupo: 'judicial', persona: 'Édgar Lozano Pabón', cargo: 'Magistrado', oficina: 'Consejo Superior de la Judicatura',
+    trabajo: 'Administra los juzgados para que puedan funcionar.',
+    tareas: ['Maneja el dinero de los juzgados', 'Organiza los concursos para ser juez'],
+    llega: 'Lo eligen las otras altas cortes.', dura: '8 años.',
   },
   {
-    id: 'judicatura', grupo: 'judicial', oficina: 'Consejo Superior de la Judicatura', persona: 'Édgar Lozano Pabón', cargo: 'Presidente del Consejo Superior',
-    objetivo: 'Administrar la Rama Judicial.',
-    tareas: ['Maneja el presupuesto de los juzgados', 'Organiza la carrera judicial', 'Prepara listas de candidatos para las altas cortes'],
-    llega: 'Elección de las altas cortes', periodo: '8 años',
-  },
-  {
-    id: 'fiscalia', grupo: 'judicial', oficina: 'Fiscalía General', persona: 'Paula Andrade Rincón', cargo: 'Fiscal general',
-    objetivo: 'Investigar los delitos y llevar a los responsables ante un juez.',
-    tareas: ['Investiga delitos', 'Acusa ante los jueces', 'Protege a víctimas y testigos'],
-    llega: 'Elección de la Corte Suprema, de una terna', periodo: '4 años, sin reelección',
+    id: 'fiscalia', grupo: 'judicial', persona: 'Paula Andrade Rincón', cargo: 'Fiscal general', oficina: 'Fiscalía General',
+    trabajo: 'Investiga los delitos y lleva a los responsables ante un juez.',
+    tareas: ['Recibe denuncias', 'Busca pruebas', 'Acusa ante los jueces', 'Protege a víctimas y testigos'],
+    llega: 'La elige la Corte Suprema entre tres candidatos.', dura: '4 años. No puede repetir.',
   },
 
   {
-    id: 'procuraduria', grupo: 'control', oficina: 'Procuraduría', persona: 'Hernán Bejarano Sosa', cargo: 'Procurador general',
-    objetivo: 'Vigilar la conducta de quienes trabajan para el Estado.',
-    tareas: ['Investiga faltas de servidores públicos', 'Defiende los derechos y el interés general', 'Interviene en procesos judiciales'],
-    llega: 'Elección del Senado, de una terna', periodo: '4 años',
+    id: 'procuraduria', grupo: 'control', persona: 'Hernán Bejarano Sosa', cargo: 'Procurador', oficina: 'Procuraduría',
+    trabajo: 'Vigila que los funcionarios se porten bien.',
+    tareas: ['Recibe quejas contra funcionarios', 'Investiga y puede sancionar', 'Defiende los derechos de la gente'],
+    llega: 'Lo elige el Senado entre tres candidatos.', dura: '4 años.',
   },
   {
-    id: 'contraloria', grupo: 'control', oficina: 'Contraloría', persona: 'Marcela Duque Fajardo', cargo: 'Contralora general',
-    objetivo: 'Vigilar que el dinero público se use bien.',
-    tareas: ['Revisa cómo gastan las entidades', 'Exige que se devuelva el dinero perdido', 'Informa al Congreso sobre las cuentas del Estado'],
-    llega: 'Elección del Congreso en pleno', periodo: '4 años',
+    id: 'contraloria', grupo: 'control', persona: 'Marcela Duque Fajardo', cargo: 'Contralora', oficina: 'Contraloría',
+    trabajo: 'Vigila que el dinero de todos se gaste bien.',
+    tareas: ['Revisa las cuentas de las entidades', 'Cobra el dinero público que se perdió'],
+    llega: 'La elige el Congreso.', dura: '4 años.',
   },
   {
-    id: 'defensoria', grupo: 'control', oficina: 'Defensoría del Pueblo', persona: 'Wilson Caicedo Mosquera', cargo: 'Defensor del pueblo',
-    objetivo: 'Promover y defender los derechos humanos.',
-    tareas: ['Orienta a las personas para reclamar sus derechos', 'Presenta tutelas en nombre de otros', 'Alerta sobre riesgos para la población'],
-    llega: 'Elección de la Cámara, de una terna', periodo: '4 años',
+    id: 'defensoria', grupo: 'control', persona: 'Wilson Caicedo Mosquera', cargo: 'Defensor del Pueblo', oficina: 'Defensoría del Pueblo',
+    trabajo: 'Defiende los derechos de las personas.',
+    tareas: ['Te orienta para reclamar tus derechos', 'Te ayuda a poner una tutela', 'Avisa cuando una comunidad está en riesgo'],
+    llega: 'Lo elige la Cámara entre tres candidatos.', dura: '4 años.',
   },
 
   {
-    id: 'cne', grupo: 'electoral', oficina: 'Consejo Nacional Electoral', persona: 'Clara Inés Barreto Niño', cargo: 'Presidenta del CNE',
-    objetivo: 'Vigilar que partidos y campañas cumplan las reglas.',
-    tareas: ['Vigila la financiación de las campañas', 'Reconoce a los partidos', 'Declara los resultados nacionales'],
-    llega: 'Elección del Congreso en pleno', periodo: '4 años',
+    id: 'registraduria', grupo: 'electoral', persona: 'Fabio Urrutia Celis', cargo: 'Registrador', oficina: 'Registraduría',
+    trabajo: 'Organiza las votaciones y entrega las cédulas.',
+    tareas: ['Prepara los puestos de votación', 'Dirige el conteo de votos', 'Entrega cédulas y registros civiles'],
+    llega: 'Lo eligen los presidentes de tres altas cortes, por concurso.', dura: '4 años.',
   },
   {
-    id: 'registraduria', grupo: 'electoral', oficina: 'Registraduría', persona: 'Fabio Urrutia Celis', cargo: 'Registrador nacional',
-    objetivo: 'Organizar las elecciones e identificar a las personas.',
-    tareas: ['Organiza las votaciones y el conteo', 'Expide cédulas y registros civiles', 'Mantiene el censo electoral'],
-    llega: 'Concurso de méritos, elegido por los presidentes de tres altas cortes', periodo: '4 años',
+    id: 'cne', grupo: 'electoral', persona: 'Clara Inés Barreto Niño', cargo: 'Magistrada electoral', oficina: 'Consejo Nacional Electoral',
+    trabajo: 'Vigila que los partidos y las campañas cumplan las reglas.',
+    tareas: ['Revisa de dónde sale el dinero de las campañas', 'Anuncia de forma oficial quién ganó las elecciones nacionales'],
+    llega: 'La elige el Congreso.', dura: '4 años.',
   },
 ];
 
-const r = (de: string, accion: string, ...a: string[]): Relacion[] => a.map((x) => ({ de, accion, a: x }));
+const r = (tipo: Relacion['tipo'], de: string, frase: string, ...a: string[]): Relacion[] => a.map((x) => ({ tipo, de, frase, a: x }));
 
 export const relaciones: Relacion[] = [
-  ...r('ciudadania', 'Elige con su voto', 'presidencia', 'vicepresidencia', 'territorios', 'senado', 'camara'),
-  ...r('presidencia', 'Nombra y retira', 'ministerios'),
-  ...r('presidencia', 'Dirige el orden público con', 'territorios'),
-  ...r('presidencia', 'Firma u objeta las leyes de', 'senado', 'camara'),
-  ...r('presidencia', 'Propone candidatos para', 'constitucional', 'fiscalia', 'procuraduria', 'defensoria'),
-  ...r('vicepresidencia', 'Reemplaza, si falta, a', 'presidencia'),
-  ...r('ministerios', 'Presenta proyectos de ley a', 'senado', 'camara'),
-  ...r('senado', 'Puede retirar con moción de censura a', 'ministerios'),
-  ...r('camara', 'Puede retirar con moción de censura a', 'ministerios'),
-  ...r('camara', 'Puede acusar ante el Senado a', 'presidencia'),
-  ...r('senado', 'Juzga, si la Cámara acusa, a', 'presidencia'),
-  ...r('senado', 'Aprueba las leyes junto con', 'camara'),
-  ...r('senado', 'Elige a quienes integran', 'constitucional'),
-  ...r('senado', 'Elige a quien dirige', 'procuraduria'),
-  ...r('camara', 'Elige a quien dirige', 'defensoria'),
-  ...r('senado', 'Elige, junto con la Cámara, a', 'contraloria', 'cne'),
-  ...r('camara', 'Elige, junto con el Senado, a', 'contraloria', 'cne'),
-  ...r('constitucional', 'Revisa las leyes de', 'senado', 'camara'),
-  ...r('constitucional', 'Revisa los decretos con fuerza de ley de', 'presidencia'),
-  ...r('constitucional', 'Protege, al revisar tutelas, a la', 'ciudadania'),
-  ...r('suprema', 'Juzga a integrantes de', 'senado', 'camara'),
-  ...r('suprema', 'Elige a quien dirige', 'fiscalia'),
-  ...r('suprema', 'Propone candidatos para', 'constitucional', 'procuraduria'),
-  ...r('consejo-estado', 'Propone candidatos para', 'constitucional', 'procuraduria'),
-  ...r('consejo-estado', 'Revisa si son legales los actos de', 'ministerios'),
-  ...r('judicatura', 'Prepara listas de candidatos para', 'suprema', 'consejo-estado'),
-  ...r('constitucional', 'Elige parte de', 'judicatura'),
-  ...r('suprema', 'Elige parte de', 'judicatura'),
-  ...r('consejo-estado', 'Elige parte de', 'judicatura'),
-  ...r('constitucional', 'Su presidencia ayuda a elegir a quien dirige', 'registraduria'),
-  ...r('suprema', 'Su presidencia ayuda a elegir a quien dirige', 'registraduria'),
-  ...r('consejo-estado', 'Su presidencia ayuda a elegir a quien dirige', 'registraduria'),
-  ...r('procuraduria', 'Vigila la conducta en', 'ministerios', 'territorios'),
-  ...r('contraloria', 'Vigila el gasto de', 'ministerios', 'territorios'),
-  ...r('defensoria', 'Defiende los derechos de la', 'ciudadania'),
-  ...r('cne', 'Declara la elección de', 'presidencia', 'senado'),
-  ...r('registraduria', 'Organiza las votaciones de la', 'ciudadania'),
+  ...r('elige', 'presidencia', 'Escoge a quien dirige', 'ministerios'),
+  ...r('elige', 'presidencia', 'Propone candidatos para', 'constitucional', 'fiscalia', 'procuraduria', 'defensoria'),
+  ...r('elige', 'senado', 'Elige a quienes integran', 'constitucional'),
+  ...r('elige', 'senado', 'Elige a quien dirige', 'procuraduria'),
+  ...r('elige', 'camara', 'Elige a quien dirige', 'defensoria'),
+  ...r('elige', 'senado', 'Con la Cámara, elige a quienes dirigen', 'contraloria', 'cne'),
+  ...r('elige', 'camara', 'Con el Senado, elige a quienes dirigen', 'contraloria', 'cne'),
+  ...r('elige', 'suprema', 'Elige a quien dirige', 'fiscalia'),
+  ...r('elige', 'suprema', 'Propone candidatos para', 'constitucional', 'procuraduria'),
+  ...r('elige', 'consejo-estado', 'Propone candidatos para', 'constitucional', 'procuraduria'),
+  ...r('elige', 'judicatura', 'Prepara la lista de candidatos para', 'suprema', 'consejo-estado'),
+  ...r('elige', 'constitucional', 'Ayuda a elegir a quienes dirigen', 'judicatura', 'registraduria'),
+  ...r('elige', 'suprema', 'Ayuda a elegir a quienes dirigen', 'judicatura', 'registraduria'),
+  ...r('elige', 'consejo-estado', 'Ayuda a elegir a quienes dirigen', 'judicatura', 'registraduria'),
+
+  ...r('vigila', 'senado', 'Pide cuentas y puede sacar del cargo a', 'ministerios'),
+  ...r('vigila', 'camara', 'Pide cuentas y puede sacar del cargo a', 'ministerios'),
+  ...r('vigila', 'camara', 'Puede acusar ante el Senado a', 'presidencia'),
+  ...r('vigila', 'senado', 'Puede juzgar, si la Cámara acusa, a', 'presidencia'),
+  ...r('vigila', 'constitucional', 'Revisa que respeten la Constitución las leyes de', 'senado', 'camara'),
+  ...r('vigila', 'constitucional', 'Revisa que respeten la Constitución los decretos con fuerza de ley de', 'presidencia'),
+  ...r('vigila', 'suprema', 'Puede juzgar por delitos a integrantes de', 'senado', 'camara'),
+  ...r('vigila', 'consejo-estado', 'Revisa que sean legales las decisiones de', 'ministerios'),
+  ...r('vigila', 'procuraduria', 'Vigila cómo se comportan en', 'ministerios', 'gobernaciones', 'alcaldias'),
+  ...r('vigila', 'contraloria', 'Vigila cómo se gasta el dinero en', 'ministerios', 'gobernaciones', 'alcaldias'),
+
+  ...r('trabaja', 'vicepresidencia', 'Reemplaza, si falta, a', 'presidencia'),
+  ...r('trabaja', 'presidencia', 'Firma o devuelve las leyes que aprueban en', 'senado', 'camara'),
+  ...r('trabaja', 'ministerios', 'Propone leyes a', 'senado', 'camara'),
+  ...r('trabaja', 'senado', 'Aprueba las leyes junto con', 'camara'),
+  ...r('trabaja', 'presidencia', 'Coordina la seguridad con', 'gobernaciones', 'alcaldias'),
+  ...r('trabaja', 'gobernaciones', 'Apoya a', 'alcaldias'),
+  ...r('trabaja', 'cne', 'Organiza las elecciones junto con', 'registraduria'),
+];
+
+/** El recorrido de una ley, para ver a todos trabajando juntos. */
+export const historia: { quien: string; hace: string; cargo?: string }[] = [
+  { quien: 'Tú', hace: 'votas y eliges a quienes te representan.' },
+  { quien: 'El Congreso', hace: 'discute una ley y la aprueba.', cargo: 'senado' },
+  { quien: 'La Presidenta', hace: 'la firma y la pone en marcha.', cargo: 'presidencia' },
+  { quien: 'La Corte', hace: 'puede tumbarla si va contra la Constitución.', cargo: 'constitucional' },
+  { quien: 'La Contraloría', hace: 'vigila que el dinero se gaste bien.', cargo: 'contraloria' },
+];
+
+export const ayudas: { pasa: string; cargo: string }[] = [
+  { pasa: 'Fui víctima de un delito', cargo: 'fiscalia' },
+  { pasa: 'No respetan mis derechos', cargo: 'defensoria' },
+  { pasa: 'Un funcionario hizo algo malo', cargo: 'procuraduria' },
+  { pasa: 'Se están robando el dinero público', cargo: 'contraloria' },
+  { pasa: 'Necesito mi cédula', cargo: 'registraduria' },
+  { pasa: 'La calle de mi barrio está dañada', cargo: 'alcaldias' },
 ];

@@ -31,7 +31,7 @@ La primera vista, «Panorama», reúne cifras de todo el país. Por ahora son **
 
 ## Ramas del poder
 
-Resume cómo se organiza el Estado según la Constitución de 1991: qué hace cada cargo, cómo llega y con quién se relaciona. Está en `src/poder.datos.ts`. Las funciones están simplificadas y los nombres de las personas son inventados.
+Explica en palabras sencillas quién gobierna, quién hace las leyes, quién hace justicia, quién vigila y quién cuida el voto, según la Constitución de 1991. Los cargos y sus relaciones están en `src/poder.datos.ts`. Las personas, sus retratos y su trayectoria son **inventados** y están en `src/personas.ts`.
 
 ## Cómo se calcula el puntaje
 
