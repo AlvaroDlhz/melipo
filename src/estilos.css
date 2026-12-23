@@ -1,45 +1,154 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/archivo';
+@import '@fontsource-variable/inter';
 
-/* static: la escala de color se usa desde TypeScript y Tailwind no la detecta. */
+/* Grises neutros y negro: el fondo es lo más oscuro y los paneles van un punto
+   por encima, separados por líneas finas. La selección es casi blanca.
+   static: la escala del mapa se usa desde TypeScript y Tailwind no la detecta. */
 @theme static {
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --color-papel: #faf7f0;
-  --color-hoja: #fffdf8;
-  --color-linea: #e4dccb;
-  --color-tinta: #2b2418;
-  --color-tinta-2: #675c48;
-  --color-miel-1: #f9ebc4;
-  --color-miel-2: #f0cf76;
-  --color-miel-3: #dfa42a;
-  --color-miel-4: #b06f0d;
-  --color-miel-5: #6e4107;
-  --color-nulo: #d5d1c8;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-lienzo: #0a0a0a;
+  --color-panel: #121212;
+  --color-relleno: #222222;
+  --color-relleno-2: #2e2e2e;
+  --color-linea: rgb(255 255 255 / 0.07);
+  --color-linea-2: rgb(255 255 255 / 0.13);
+  /* Solo adornos y bordes: como texto no llega al contraste mínimo. */
+  --color-adorno: #666666;
+  --color-tinta-3: #a1a1a1;
+  --color-tinta-2: #d4d4d4;
+  --color-tinta: #f5f5f5;
+  --color-primario: #ededed;
+  --color-primario-2: #ffffff;
+  --color-sobre-primario: #111111;
+
+  /* Del peor al mejor, con la misma distancia de claridad (OKLab) entre pasos. */
+  --color-escala-1: #4a4a4a;
+  --color-escala-2: #727272;
+  --color-escala-3: #9b9b9b;
+  --color-escala-4: #c7c7c7;
+  --color-escala-5: #f5f5f5;
+
+  --radius-control: 8px;
+  --radius-tarjeta: 18px;
+}
+
+:root {
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+  --d-rapida: 130ms;
+  --d-base: 190ms;
+  --d-lenta: 240ms;
+  /* Datos que cambian (mapa, barras, orden): algo más, para poder seguirlos. */
+  --d-datos: 420ms;
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+  --curva-entrada: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapida: var(--d-rapida) var(--curva);
+  --datos: var(--d-datos) var(--curva);
 }
 
 @layer base {
-  body { @apply bg-papel text-tinta antialiased; }
-  button { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  body { @apply bg-lienzo text-sm text-tinta-2 antialiased; }
+  h1, h2, h3 { @apply text-tinta; letter-spacing: -0.01em; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-tinta-2); outline-offset: 2px; }
+  ::selection { background: rgb(255 255 255 / 0.36); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-relleno-2) transparent; }
+  input[type='range'] { accent-color: var(--color-primario); cursor: pointer; }
 }
 
+@layer components {
+  .boton {
+    @apply inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-control border border-linea bg-relleno px-4 font-medium whitespace-nowrap text-tinta-2 pointer-coarse:min-h-11;
+    transition: background var(--rapida), border-color var(--rapida), color var(--rapida), transform var(--rapida);
+  }
+  .boton:hover { @apply border-linea-2 bg-relleno-2 text-tinta; }
+  .boton:active { transform: scale(0.97); }
+  .boton[aria-pressed='true'] { @apply border-transparent bg-primario text-sobre-primario; }
+  .boton[aria-pressed='true']:hover { @apply bg-primario-2; }
+
+  /* Los temas: botones en fila en pantallas estrechas, barra lateral en las anchas. */
+  @media (width >= 64rem) {
+    .tema { @apply w-full justify-start border-transparent bg-transparent px-2 text-tinta-3; }
+    .tema:hover { @apply border-transparent bg-relleno text-tinta; }
+    .tema:active { transform: none; @apply bg-relleno-2; }
+    .tema[aria-pressed='true'], .tema[aria-pressed='true']:hover { @apply bg-relleno text-tinta; border-color: rgb(255 255 255 / 0.36); }
+  }
+
+  .tarjeta { @apply rounded-tarjeta border border-linea bg-panel; }
+
+  .fila { @apply rounded-control; transition: background var(--rapida); }
+  .fila:hover { @apply bg-relleno; }
+  .fila:active { @apply bg-relleno-2; }
+  .fila[aria-pressed='true'] { @apply bg-relleno; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.36); }
+  .fila:focus-visible { outline-offset: -2px; }
+
+  .enlace { @apply text-tinta-2 underline underline-offset-4; transition: color var(--rapida); }
+  .enlace:hover { @apply text-tinta; }
+
+  .muestra { @apply size-3 shrink-0 rounded-[3px]; transition: background-color var(--datos); }
+  .relleno-barra { @apply block h-full rounded-full bg-tinta-2; transition: width var(--datos); }
+  .sin-dato {
+    background-color: var(--color-panel);
+    background-image: repeating-linear-gradient(135deg, var(--color-tinta-3) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 0 1px var(--color-adorno);
+  }
+  .entra { animation: entrar var(--d-lenta) var(--curva-entrada); }
+  /* La copia de lo que se va, encima de lo que llega. */
+  .saliente { position: absolute; inset: 0 0 auto; pointer-events: none; }
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Mapa. El color va en `color` para que relleno y trazo cambien a la vez. */
 .depto {
-  stroke: var(--color-papel);
+  fill: currentColor;
+  stroke: var(--color-lienzo);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
-  transition: fill 250ms ease-out;
+  transition: color var(--datos);
 }
-.depto:hover, .depto.cerca { stroke: var(--color-tinta); stroke-width: 1.5; }
-.depto.elegido { stroke: var(--color-tinta); stroke-width: 3; }
 /* Las islas son diminutas a esta escala: el trazo del mismo color las engorda. */
 .depto.isla { stroke: currentColor; stroke-width: 7; stroke-linejoin: round; }
-.marco { fill: transparent; stroke: var(--color-linea); cursor: pointer; }
-.marco:hover, .marco:has(~ .isla.cerca) { stroke: var(--color-tinta); }
-.marco:has(~ .isla.elegido) { stroke: var(--color-tinta); stroke-width: 3; }
+.trama { fill: url(#trama); opacity: 0; pointer-events: none; transition: opacity var(--datos); }
+.trama.isla { stroke: url(#trama); stroke-width: 7; vector-effect: non-scaling-stroke; }
+.trama.visible { opacity: 1; }
+.marco { fill: transparent; stroke: var(--color-linea-2); cursor: pointer; }
 
-input[type='range'] { accent-color: var(--color-miel-4); }
+/* Los contornos van en su propia capa, por encima de todos los vecinos. */
+.contorno {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--rapida);
+}
+.contorno.visible { opacity: 1; }
+.contorno.borde { stroke: var(--color-lienzo); stroke-width: 6; }
+.contorno.anillo { stroke: #fff; stroke-width: 2.5; }
+.contorno.borde.cerca { stroke-width: 4.5; }
+.contorno.anillo.cerca { stroke-width: 1.5; }
+
+/* Desplegable: se abre a su altura donde el navegador lo permite. */
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height var(--d-lenta) var(--curva-entrada), content-visibility var(--d-lenta) allow-discrete;
+}
+details[open]::details-content { height: auto; }
+.flecha { transition: transform var(--rapida); }
+details[open] .flecha { transform: rotate(180deg); }
+
+#globo { opacity: 0; transition: opacity var(--rapida); }
+#globo.visible { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before, *::after, *::details-content {
+    transition: none !important;
+    animation-duration: 1ms !important;
+  }
 }
