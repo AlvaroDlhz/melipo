@@ -47,7 +47,7 @@ export function crearPanorama(): HTMLElement {
       </div>
     </div>
 
-    <div class="entra mx-auto w-full max-w-7xl px-4 pt-5 pb-12 sm:px-6 lg:px-8 lg:pt-6">
+    <div class="entra mx-auto w-full max-w-7xl px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pt-6">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h2 class="text-xl leading-tight font-semibold">Panorama de Colombia</h2>
       <span class="etiqueta">Datos de ejemplo</span>

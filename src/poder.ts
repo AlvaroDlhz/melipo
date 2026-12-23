@@ -1,5 +1,6 @@
+import { anteriores, ESTADOS, procesos } from './antecedentes';
 import { llega } from './movimiento';
-import { dibujarRetrato, personas } from './personas';
+import { dibujarRetrato, personas, type Aspecto } from './personas';
 import { ayudas, cargos, grupos, historia, relaciones, type Cargo, type Grupo, type GrupoId, type Relacion } from './poder.datos';
 
 // Una cosa a la vez: primero qué hace cada grupo, luego sus personas y al
@@ -16,7 +17,8 @@ const DIBUJOS: Record<GrupoId, string> = {
 const dibujo = (id: GrupoId, clase: string) =>
   `<svg viewBox="0 0 24 24" class="${clase}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIBUJOS[id]}</svg>`;
 const FLECHA = '<svg viewBox="0 0 16 16" class="size-4 shrink-0 text-tinta-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>';
-const retrato = (c: Cargo, clase: string) => `<span class="retrato overflow-hidden ${clase}">${dibujarRetrato(personas[c.id]!.aspecto)}</span>`;
+const marco = (a: Aspecto, clase: string) => `<span class="retrato overflow-hidden ${clase}">${dibujarRetrato(a)}</span>`;
+const retrato = (c: Cargo, clase: string) => marco(personas[c.id]!.aspecto, clase);
 
 const tarjetaGrupo = (g: Grupo) => `<button type="button" data-grupo="${g.id}" class="ficha flex flex-col p-5 text-left">
   ${dibujo(g.id, 'size-9 text-tinta')}
@@ -84,6 +86,16 @@ function pantallaCargo(c: Cargo) {
     <p class="text-base text-tinta-2">${lugar}</p><p class="text-tinta-3 tabular-nums">${cuando}</p></li>`;
   const anios = (n: number) => `${n} ${n === 1 ? 'año' : 'años'}`;
   const bloque = (titulo: string, contenido: string) => `<section class="tarjeta p-5"><h3 class="text-lg font-semibold">${titulo}</h3>${contenido}</section>`;
+  const casos = procesos[c.id] ?? [];
+  const antecedentes = casos.length
+    ? `<p class="mt-2 text-tinta-3">Una investigación no es una condena: nadie es culpable hasta que un juez lo decida.</p>
+      <ul class="mt-3 divide-y divide-linea">${casos.map((x) => `<li class="py-3 last:pb-0"><span class="estado" data-estado="${x.estado}">${ESTADOS[x.estado].nombre}</span>
+        <p class="mt-2 text-base leading-snug font-semibold text-tinta">${x.asunto}</p>
+        <p class="text-base text-tinta-2">${x.detalle ?? ESTADOS[x.estado].significa}</p><p class="text-tinta-3">${x.quien}, ${x.anio}</p></li>`).join('')}</ul>`
+    : '<p class="mt-2 text-base">No tiene procesos ni condenas en Melipo.</p>';
+  const anterior = (aspecto: Aspecto, nombre: string, cuando: string, nota: string, condena?: string) => `<li class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">${marco(aspecto, 'size-11')}
+    <div class="min-w-0 flex-1"><p class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="text-base font-semibold text-tinta">${nombre}</span><span class="text-tinta-2 tabular-nums">${cuando}</span></p>
+      <p class="text-tinta-3">${nota}</p>${condena ? `<p class="mt-1.5"><span class="estado" data-estado="condena">${condena}</span></p>` : ''}</div></li>`;
   return `
     ${camino(`<button type="button" data-grupo="${g.id}" class="boton min-h-11">${ATRAS}Volver a «${g.hace}»</button>`)}
     <header class="tarjeta overflow-hidden">
@@ -100,7 +112,9 @@ function pantallaCargo(c: Cargo) {
       <div class="grid gap-3">
         ${bloque('Quién es', `<p class="mt-2 text-base">${p.acerca}</p>`)}
         ${bloque('Dónde ha trabajado', `<ol class="mt-4">${puesto(c.cargo, c.oficina, `${p.desde} – hoy`)}${p.trayectoria.map((t) => puesto(t.puesto, t.lugar, `${t.desde} – ${t.hasta} · ${anios(t.hasta - t.desde)}`)).join('')}</ol>`)}
+        ${bloque('Procesos y condenas', antecedentes)}
         ${bloque('Qué estudió', `<ol class="mt-4">${p.estudios.map((e) => puesto(e.titulo, e.lugar, String(e.anio))).join('')}</ol>`)}
+        ${bloque('Quiénes estuvieron antes en este cargo', `<ol class="mt-4 divide-y divide-linea">${anterior(p.aspecto, c.persona, `${p.desde} – hoy`, 'Está en el cargo ahora')}${anteriores[c.id]!.map((x) => anterior(x.aspecto, x.nombre, `${x.desde} – ${x.hasta}`, x.salida, x.condena)).join('')}</ol>`)}
       </div>
       <div class="grid gap-3">
         ${bloque('Su trabajo hoy', `<p class="mt-2 text-base text-tinta">${c.trabajo}</p>
@@ -114,7 +128,7 @@ function pantallaCargo(c: Cargo) {
     </div>`;
 }
 
-export function crearPoder(): HTMLElement {
+export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => void } {
   const el = document.createElement('section');
   el.className = 'entra mx-auto max-w-5xl';
   el.innerHTML = inicio();
@@ -132,5 +146,14 @@ export function crearPoder(): HTMLElement {
     const vuelve = b.closest('nav') !== null;
     for (const x of el.children) llega(x, vuelve ? -1 : 1);
   });
-  return el;
+  return {
+    el,
+    abrirCargo(id) {
+      el.innerHTML = pantallaCargo(porId.get(id)!);
+      el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+      scrollTo(0, 0);
+      if (el.getBoundingClientRect().top > innerHeight / 2) el.scrollIntoView();
+      for (const x of el.children) llega(x, 1);
+    },
+  };
 }

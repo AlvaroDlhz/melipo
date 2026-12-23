@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { anteriores, procesos } from './antecedentes';
 import { personas } from './personas';
 import { ayudas, cargos, grupos, historia, relaciones } from './poder.datos';
 
@@ -29,6 +30,17 @@ test('cada cargo tiene su persona, con la trayectoria en orden', () => {
       expect(t.hasta).toBeLessThanOrEqual(limite);
       expect(t.desde).toBeLessThan(t.hasta);
       limite = t.desde;
+    }
+  }
+});
+test('los antecedentes son de cargos que existen y sin saltos de años', () => {
+  expect(Object.keys(anteriores).sort()).toEqual([...ids].sort());
+  for (const id of Object.keys(procesos)) expect(ids.has(id)).toBe(true);
+  for (const [id, lista] of Object.entries(anteriores)) {
+    let hasta = personas[id]!.desde;
+    for (const a of lista) {
+      expect(a.hasta).toBe(hasta);
+      hasta = a.desde;
     }
   }
 });

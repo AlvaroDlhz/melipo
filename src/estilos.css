@@ -94,6 +94,29 @@
   .paso:not(:last-child)::after { content: ''; @apply absolute top-6 bottom-0 left-[5px] w-px bg-linea-2; }
   .paso:first-child::before { @apply border-tinta bg-tinta; }
 
+  /* Lo grave se distingue por el relleno, y siempre con su texto. */
+  .estado { @apply inline-block rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
+  .estado[data-estado='abierto'] { @apply border-dashed border-tinta-3 text-tinta; }
+  .estado[data-estado='sancion'] { @apply border-transparent bg-relleno-2 text-tinta; }
+  .estado[data-estado='condena'] { @apply border-transparent bg-primario text-sobre-primario; }
+
+  .boton-chat {
+    @apply fixed right-4 bottom-4 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-primario px-5 font-medium text-sobre-primario shadow-[0_1px_3px_rgb(0_0_0/0.5)] max-sm:w-12 max-sm:justify-center max-sm:px-0 sm:right-6 sm:bottom-6;
+    transition: background var(--rapida), transform var(--rapida);
+  }
+  .boton-chat:hover { @apply bg-primario-2; }
+  .boton-chat:active { transform: scale(0.97); }
+  .ventana-chat { @apply fixed inset-0 z-20 flex flex-col bg-panel sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(40rem,calc(100dvh-3rem))] sm:w-96 sm:rounded-tarjeta sm:border sm:border-linea-2 sm:shadow-[0_1px_3px_rgb(0_0_0/0.5)]; }
+  .campo-chat { @apply h-11 min-w-0 flex-1 rounded-control border border-linea-2 bg-lienzo px-3 text-base text-tinta placeholder:text-tinta-3; transition: border-color var(--rapida); }
+  .mensaje { @apply flex max-w-full flex-col gap-2 rounded-[12px] bg-relleno px-3.5 py-2.5; }
+  .mensaje.propio { @apply max-w-[85%] self-end bg-primario wrap-anywhere text-sobre-primario; }
+  .sugerencia { @apply min-h-9 rounded-control border border-linea-2 px-3 py-1.5 text-left text-tinta-2 pointer-coarse:min-h-11; transition: background var(--rapida), color var(--rapida); }
+  .sugerencia:hover { @apply bg-relleno text-tinta; }
+  .escribiendo { @apply flex-row self-start py-3.5; }
+  .escribiendo span { @apply size-1.5 rounded-full bg-tinta-3; animation: latir 1s var(--curva) infinite alternate; }
+  .escribiendo span:nth-child(2) { animation-delay: 200ms; }
+  .escribiendo span:nth-child(3) { animation-delay: 400ms; }
+
   .ficha { @apply rounded-tarjeta border border-linea bg-panel; transition: background var(--rapida), border-color var(--rapida); }
   .ficha:hover { @apply border-linea-2 bg-[#181818]; }
   .ficha:active { @apply bg-relleno; }
@@ -121,6 +144,7 @@
   .saliente { position: absolute; inset: 0 0 auto; pointer-events: none; }
 }
 
+@keyframes latir { from { opacity: 0.3; } }
 @keyframes entrar {
   from { opacity: 0; transform: translateY(6px); }
 }

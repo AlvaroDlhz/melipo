@@ -1,4 +1,5 @@
 import './estilos.css';
+import { montarChat } from './chat';
 import crudo from './datos/colombia.json';
 import { crearMapa } from './mapa';
 import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento';
@@ -47,8 +48,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 
     <main class="min-w-0">
     <div id="panorama"></div>
-    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6"></div>
-    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6">
+    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>
+    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-24 sm:px-6 lg:px-8 lg:pt-6">
     <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section>
         <h2 id="titulo" class="text-xl leading-tight font-semibold"></h2>
@@ -116,7 +117,8 @@ const mapa = crearMapa(elegir, (codigo, e) => {
 });
 $('mapa').append(mapa.svg);
 $('panorama').append(crearPanorama());
-$('poder').append(crearPoder());
+const poder = crearPoder();
+$('poder').append(poder.el);
 
 const vistas: [Vista, string][] = [['panorama', 'Panorama'], ['poder', 'Ramas del poder'], ['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
 for (const [id, nombre] of vistas) {
@@ -294,3 +296,18 @@ function pintar() {
 }
 
 pintar();
+
+montarChat(
+  () => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])),
+  (destino) => {
+    if ('cargo' in destino) {
+      vista = 'poder';
+      pintar();
+      return poder.abrirCargo(destino.cargo);
+    }
+    vista = destino.vista as Vista;
+    if (destino.departamento) return elegir(destino.departamento);
+    pintar();
+    scrollTo(0, 0);
+  },
+);

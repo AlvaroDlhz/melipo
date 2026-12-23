@@ -31,7 +31,11 @@ La primera vista, «Panorama», reúne cifras de todo el país. Por ahora son **
 
 ## Ramas del poder
 
-Explica en palabras sencillas quién gobierna, quién hace las leyes, quién hace justicia, quién vigila y quién cuida el voto, según la Constitución de 1991. Los cargos y sus relaciones están en `src/poder.datos.ts`. Las personas, sus retratos y su trayectoria son **inventados** y están en `src/personas.ts`.
+Explica en palabras sencillas quién gobierna, quién hace las leyes, quién hace justicia, quién vigila y quién cuida el voto, según la Constitución de 1991. Los cargos y sus relaciones están en `src/poder.datos.ts`. Las personas, sus retratos y su trayectoria son **inventados** y están en `src/personas.ts`; sus procesos, condenas y antecesores, también inventados, en `src/antecedentes.ts`.
+
+## El chat es una simulación
+
+El botón «Pregúntale a Melipo» no usa inteligencia artificial: `src/asistente.ts` busca palabras en la pregunta y responde solo con lo que hay en la web. Si no lo tiene, lo dice.
 
 ## Cómo se calcula el puntaje
 
