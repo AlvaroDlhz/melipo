@@ -2,6 +2,7 @@ import './estilos.css';
 import type { Destino } from './asistente';
 import { montarChat } from './chat';
 import crudo from './datos/colombia.json';
+import { icono } from './iconos';
 import { crearMapa } from './mapa';
 import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento';
 import { crearPanorama } from './panorama';
@@ -45,15 +46,15 @@ const CORAZON = '<svg viewBox="0 0 16 16" class="corazon size-4" fill="currentCo
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-    <header class="flex flex-col gap-4 px-4 pt-6 pb-3 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-linea lg:bg-panel lg:px-3 lg:py-5">
-      <div class="flex items-center gap-2.5 lg:px-2">
+    <header class="flex flex-col gap-4 px-4 pt-6 pb-3 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:gap-0 lg:border-r lg:border-linea lg:bg-panel lg:p-0">
+      <div class="flex shrink-0 items-center gap-2.5 lg:border-b lg:border-linea lg:px-4 lg:py-3.5">
         <img src="./icono.svg" alt="" class="size-8" />
         <h1 class="text-xl leading-tight font-semibold tracking-tight">Melipo</h1>
       </div>
       <button id="menu" type="button" aria-expanded="false" aria-controls="vistas" class="boton min-h-11 w-full justify-between lg:hidden"><span></span>
         <svg class="flecha size-4 text-tinta-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></button>
-      <nav id="vistas" aria-label="Secciones" class="hidden flex-col gap-5 pb-4 data-abierto:flex lg:flex lg:gap-4 lg:pb-0"></nav>
-      <a href="https://github.com/sponsors/AlvaroDlhz" target="_blank" rel="noreferrer" aria-label="Apoyar Melipo en GitHub Sponsors" class="boton patrocinar max-lg:hidden lg:mt-auto">${CORAZON}Sponsor</a>
+      <nav id="vistas" aria-label="Secciones" class="hidden flex-col divide-y divide-linea pb-4 data-abierto:flex lg:flex lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-0"></nav>
+      <div class="shrink-0 border-t border-linea p-3 max-lg:hidden lg:grid"><a href="https://github.com/sponsors/AlvaroDlhz" target="_blank" rel="noreferrer" aria-label="Apoyar Melipo en GitHub Sponsors" class="boton patrocinar max-lg:hidden">${CORAZON}Sponsor</a></div>
     </header>
 
     <main class="min-w-0">
@@ -150,13 +151,15 @@ const GRUPOS: [string, [Vista, string][]][] = [
 const nombres = new Map(GRUPOS.flatMap(([, v]) => v));
 for (const [titulo, vistas] of GRUPOS) {
   const grupo = document.createElement('div');
-  grupo.innerHTML = `<h2 class="px-2 pb-1 text-xs font-medium tracking-normal text-tinta-3">${titulo}</h2><div class="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-0"></div>`;
+  grupo.className = 'py-3';
+  grupo.innerHTML = `<h2 class="px-2 pb-1.5 text-xs font-medium tracking-normal text-tinta-3">${titulo}</h2><div class="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-0"></div>`;
   for (const [id, nombre] of vistas) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = nombre;
+    b.innerHTML = `${icono(id)}<span class="truncate">${nombre}</span>`;
     b.dataset.vista = id;
-    b.className = 'boton tema max-lg:min-h-11 max-lg:px-2';
+    if (nombre.length > 14) b.classList.add('max-lg:col-span-2'); // en el celular, el nombre entero
+    b.className = 'boton tema max-lg:min-h-11 max-lg:justify-start max-lg:px-3';
     b.addEventListener('click', () => {
       // Solo entre temas del mapa se conserva la posición: lo demás empieza por arriba.
       if (id !== vista && (esPais(vista) || esPais(id))) scrollTo(0, 0);
@@ -174,9 +177,12 @@ for (const [titulo, vistas] of GRUPOS) {
 }
 
 const apoyo = document.querySelector('.patrocinar')!.cloneNode(true) as HTMLElement;
-apoyo.classList.remove('max-lg:hidden', 'lg:mt-auto');
-apoyo.classList.add('lg:hidden', 'min-h-11');
-$('vistas').append(apoyo);
+apoyo.classList.remove('max-lg:hidden');
+apoyo.classList.add('min-h-11', 'w-full');
+const pieMenu = document.createElement('div');
+pieMenu.className = 'pt-4 lg:hidden';
+pieMenu.append(apoyo);
+$('vistas').append(pieMenu);
 
 // Cada sección se crea la primera vez que se abre.
 const creadas = new Map<SeccionId, Seccion>();

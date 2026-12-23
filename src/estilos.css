@@ -72,7 +72,7 @@
   .boton[aria-expanded='true'] .flecha { transform: rotate(180deg); }
   /* Las secciones: botones en dos columnas en pantallas estrechas, barra lateral en las anchas. */
   @media (width >= 64rem) {
-    .tema { @apply min-h-8 w-full justify-start border-transparent bg-transparent px-2 text-tinta-3; }
+    .tema { @apply min-h-8.5 w-full justify-start gap-2.5 border-transparent bg-transparent px-2 text-tinta-3; }
     .tema:hover { @apply border-transparent bg-relleno text-tinta; }
     .tema:active { transform: none; @apply bg-relleno-2; }
     .tema[aria-pressed='true'], .tema[aria-pressed='true']:hover { @apply bg-relleno text-tinta; border-color: rgb(255 255 255 / 0.36); }
