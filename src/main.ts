@@ -61,7 +61,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <nav aria-label="Dónde estás" class="sticky top-0 z-10 h-11 border-b border-linea bg-panel"><ol id="ruta" class="flex h-full overflow-x-auto px-2 sm:px-4 lg:px-6" style="scrollbar-width:none"></ol></nav>
     <div id="panorama"></div>
     <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>
-    ${SECCIONES.map((id) => `<div id="${id}" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>`).join('')}
+    ${SECCIONES.map((id) => `<div id="${id}" hidden class="mx-auto w-full px-4 pt-4 pb-24 sm:px-6 ${id === 'municipio' ? 'lg:px-4' : 'max-w-7xl lg:px-8 lg:pt-6'}"></div>`).join('')}
     <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6">
     <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section>

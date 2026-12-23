@@ -1,5 +1,6 @@
 import { dice } from './base';
 import { municipios, type Municipio } from './lugares';
+import { codigoDe, conDatos, existe, nivelDe } from './territorio';
 import { personas, type Aspecto, type Pelo } from '../personas';
 
 const a = (pelo: Pelo, piel: Aspecto['piel'], mas: Omit<Aspecto, 'pelo' | 'piel'> = {}): Aspecto => ({ pelo, piel, ...mas });
@@ -37,16 +38,18 @@ export const servicios: Record<string, number[]> = {
 export const enPalabras = (n: number) => (n >= 85 ? 'Bien' : n >= 60 ? 'Regular' : 'Mal');
 
 const CLAVE = 'melipo.municipio';
-/** El municipio que la persona eligió. Sin permiso para guardar, no hay ninguno. */
-export function guardado(): Municipio | undefined {
+/** Código del DANE del municipio donde la persona dijo que vive. Sin permiso para guardar, no hay ninguno. */
+export function miCodigo(): string | undefined {
   try {
-    const id = localStorage.getItem(CLAVE);
-    return municipios.find((m) => m.id === id);
+    const codigo = codigoDe(localStorage.getItem(CLAVE) ?? '');
+    return nivelDe(codigo) === 'municipio' && existe(codigo) ? codigo : undefined;
   } catch { return undefined; }
 }
-export function guardar(id: string) {
-  try { localStorage.setItem(CLAVE, id); } catch { /* Navegación privada: vale solo para esta visita. */ }
+export function guardar(codigo: string) {
+  try { localStorage.setItem(CLAVE, codigo); } catch { /* Navegación privada: vale solo para esta visita. */ }
 }
+/** El municipio donde vive, si es uno de los que ya tienen datos de ejemplo. */
+export const guardado = (): Municipio | undefined => { const c = miCodigo(); return c ? conDatos(c) : undefined; };
 
 /** El municipio que nombra una pregunta ya pasada por `limpiar`. */
 export const municipioEn = (q: string) => municipios.find((m) => dice(q, m.nombre));
