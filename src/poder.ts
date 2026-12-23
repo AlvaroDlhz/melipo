@@ -21,20 +21,23 @@ const FLECHA = '<svg viewBox="0 0 16 16" class="size-4 shrink-0 text-tinta-3" fi
 const marco = (a: Aspecto, clase: string) => `<span class="retrato overflow-hidden ${clase}">${dibujarRetrato(a)}</span>`;
 const retrato = (c: Cargo, clase: string) => marco(personas[c.id]!.aspecto, clase);
 
-// En el computador las cinco llenan la pantalla; el último hueco queda para el botón del chat.
-const tarjetaGrupo = (g: Grupo) => `<li class="grid min-w-0 sm:last:col-span-2 lg:col-span-2 lg:nth-[n+4]:col-span-3 xl:col-span-1!"><button type="button" data-grupo="${g.id}" class="ficha flex min-w-0 flex-col p-5 text-left xl:max-2xl:p-4 2xl:p-6">
-  <span class="flex items-start justify-between gap-3">${dibujo(g.id, 'size-12 text-tinta 2xl:size-14')}${FLECHA}</span>
-  <span class="mt-5 text-2xl leading-tight font-semibold tracking-tight text-tinta 2xl:text-3xl">${g.hace}</span>
+// Las cinco miden lo mismo: los retratos van en una sola fila y los nombres, dentro.
+function tarjetaGrupo(g: Grupo) {
+  const suyos = cargos.filter((c) => c.grupo === g.id);
+  return `<li class="grid min-w-0 sm:last:col-span-2 lg:col-span-2 lg:nth-[n+4]:col-span-3 xl:col-span-1!"><button type="button" data-grupo="${g.id}" class="ficha flex min-w-0 flex-col p-5 text-left 2xl:p-6">
+  <span class="flex items-start justify-between gap-3">${dibujo(g.id, 'size-12 text-tinta')}${FLECHA}</span>
+  <span class="mt-5 text-2xl leading-tight font-semibold tracking-tight text-tinta">${g.hace}</span>
   <span class="mt-1 text-base text-tinta-3">${g.nombre}</span>
-  <span class="mt-4 text-base text-tinta-2 2xl:text-lg">${g.resumen}</span>
-  <span class="mt-2 text-base text-tinta-3 2xl:text-lg">${g.ejemplo}</span>
-  <span class="mt-auto block pt-6 max-sm:hidden xl:min-h-[19.5rem]"><span class="block border-t border-linea pt-4 text-tinta-3">Quiénes están aquí</span>
-    ${cargos.filter((c) => c.grupo === g.id).map((c) => `<span class="mt-2.5 flex items-center gap-3 xl:max-2xl:gap-2">${retrato(c, 'size-9 xl:max-2xl:size-7')}<span class="min-w-0 flex-1 text-base leading-tight wrap-break-word text-tinta-2 xl:max-2xl:text-sm">${c.oficina}</span></span>`).join('')}</span></button></li>`;
+  <span class="mt-4 text-base text-tinta-2">${g.resumen}</span>
+  <span class="mt-2 text-base text-tinta-3">${g.ejemplo}</span>
+  <span class="mt-auto block pt-5"><span class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-linea pt-4"><span class="flex -space-x-2">${suyos.map((c) => retrato(c, 'size-9 ring-2 ring-panel')).join('')}</span>
+    <span class="text-tinta-3">${suyos.length} oficinas</span></span></span></button></li>`;
+}
 
-// La entrada son solo las tarjetas: todo lo demás está dentro de cada una.
+// La entrada son solo las tarjetas, en el centro de la pantalla: todo lo demás está dentro de cada una.
 const inicio = () => `
   <h2 tabindex="-1" class="sr-only">Ramas del poder</h2>
-  <ul class="-mb-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:min-h-[calc(100dvh-8.25rem)] lg:grid-cols-6 xl:grid-cols-5">${grupos.map(tarjetaGrupo).join('')}</ul>`;
+  <ul class="grid grid-cols-[minmax(0,1fr)] content-center gap-3 sm:grid-cols-2 lg:-mb-20 lg:min-h-[calc(100dvh-4.75rem)] lg:grid-cols-6 xl:grid-cols-5">${grupos.map(tarjetaGrupo).join('')}</ul>`;
 
 const recorridoLey = () => `
   <h3 class="mt-6 text-lg font-semibold">Así se hace una ley</h3>
