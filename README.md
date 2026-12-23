@@ -1,0 +1,43 @@
+# Melipo
+
+Un mapa de Colombia que muestra cómo está cada departamento en nueve temas, con datos oficiales: energía, agua, educación, salud, economía, pobreza, seguridad, medio ambiente y conectividad.
+
+El nombre viene de *Melipona*, un género de abejas nativas sin aguijón.
+
+Es un primer ejemplo. La idea a largo plazo es que cualquiera pueda ver los datos, proponer soluciones y ayudar a organizar un país más sostenible.
+
+## Usarlo
+
+Necesitas [Bun](https://bun.sh).
+
+```bash
+bun install
+bun run dev      # http://localhost:5190
+bun run test
+bun run build    # comprueba tipos y genera dist/
+```
+
+## Actualizar los datos
+
+```bash
+bun run datos
+```
+
+Descarga todo de las fuentes públicas (datos.gov.co, DANE e IDEAM) y reescribe `src/datos/`. Los años y las consultas están en `scripts/datos.ts`; la web enlaza la fuente de cada indicador.
+
+## Cómo se calcula el puntaje
+
+1. Cada indicador se lleva a una escala de 0 a 100 comparando los departamentos entre sí. Los extremos se recortan en los percentiles 5 y 95.
+2. El puntaje general es el promedio de los nueve temas. En la web se puede cambiar cuánto pesa cada uno.
+
+Límites que conviene conocer:
+
+- El puntaje es relativo: 100 significa estar entre los mejores del país, no haber resuelto el problema.
+- Cada tema se mide con un solo indicador, así que simplifica mucho.
+- Los años no coinciden. Energía y pobreza vienen del censo de 2018.
+- Agua y pobreza se publican por municipio; aquí se promedian según la población de 2025.
+- Bogotá no tiene dato de medio ambiente, porque la fuente no la separa.
+
+## Licencia
+
+El código usa la licencia MIT. Los datos pertenecen a las entidades que los publican.

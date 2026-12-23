@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo';
+
+/* static: la escala de color se usa desde TypeScript y Tailwind no la detecta. */
+@theme static {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-papel: #faf7f0;
+  --color-hoja: #fffdf8;
+  --color-linea: #e4dccb;
+  --color-tinta: #2b2418;
+  --color-tinta-2: #675c48;
+  --color-miel-1: #f9ebc4;
+  --color-miel-2: #f0cf76;
+  --color-miel-3: #dfa42a;
+  --color-miel-4: #b06f0d;
+  --color-miel-5: #6e4107;
+  --color-nulo: #d5d1c8;
+}
+
+@layer base {
+  body { @apply bg-papel text-tinta antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+}
+
+.depto {
+  stroke: var(--color-papel);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 250ms ease-out;
+}
+.depto:hover, .depto.cerca { stroke: var(--color-tinta); stroke-width: 1.5; }
+.depto.elegido { stroke: var(--color-tinta); stroke-width: 3; }
+/* Las islas son diminutas a esta escala: el trazo del mismo color las engorda. */
+.depto.isla { stroke: currentColor; stroke-width: 7; stroke-linejoin: round; }
+.marco { fill: transparent; stroke: var(--color-linea); cursor: pointer; }
+.marco:hover, .marco:has(~ .isla.cerca) { stroke: var(--color-tinta); }
+.marco:has(~ .isla.elegido) { stroke: var(--color-tinta); stroke-width: 3; }
+
+input[type='range'] { accent-color: var(--color-miel-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

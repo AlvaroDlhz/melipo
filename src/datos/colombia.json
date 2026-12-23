@@ -1,0 +1,643 @@
+{
+ "generado": "2026-12-23",
+ "temas": [
+  {
+   "id": "energia",
+   "nombre": "Energía",
+   "indicador": "Hogares sin servicio de energía",
+   "explicacion": "Hogares con déficit de energía eléctrica según el censo.",
+   "unidad": "%",
+   "decimales": 1,
+   "masEsMejor": false,
+   "anio": 2018,
+   "fuente": "DANE, censo de población",
+   "url": "https://geoportal.dane.gov.co/mparcgis/rest/services/INDICADORES_COND_DE_VIDA/Serv_Mpios_DeficitHab_CompEnergia_2018/MapServer"
+  },
+  {
+   "id": "agua",
+   "nombre": "Agua",
+   "indicador": "Riesgo del agua para consumo (IRCA)",
+   "explicacion": "De 0 (sin riesgo) a 100 (inviable). Promedio de los municipios según su población.",
+   "unidad": "",
+   "decimales": 1,
+   "masEsMejor": false,
+   "anio": 2025,
+   "fuente": "Instituto Nacional de Salud",
+   "url": "https://www.datos.gov.co/d/nxt2-39c3"
+  },
+  {
+   "id": "educacion",
+   "nombre": "Educación",
+   "indicador": "Cobertura escolar neta",
+   "explicacion": "Niños y jóvenes matriculados en el nivel que corresponde a su edad.",
+   "unidad": "%",
+   "decimales": 1,
+   "masEsMejor": true,
+   "anio": 2024,
+   "fuente": "Ministerio de Educación",
+   "url": "https://www.datos.gov.co/d/ji8i-4anb"
+  },
+  {
+   "id": "salud",
+   "nombre": "Salud",
+   "indicador": "Vacunación pentavalente, tercera dosis",
+   "explicacion": "Bebés menores de un año con el esquema completo.",
+   "unidad": "%",
+   "decimales": 1,
+   "masEsMejor": true,
+   "anio": 2022,
+   "fuente": "Ministerio de Salud",
+   "url": "https://www.datos.gov.co/d/6i25-2hdt"
+  },
+  {
+   "id": "economia",
+   "nombre": "Economía",
+   "indicador": "PIB por habitante",
+   "explicacion": "Valor de lo producido en un año, a precios corrientes, dividido entre la población.",
+   "unidad": " M COP",
+   "decimales": 1,
+   "masEsMejor": true,
+   "anio": 2023,
+   "fuente": "DANE, cuentas departamentales",
+   "url": "https://www.datos.gov.co/d/kgyi-qc7j"
+  },
+  {
+   "id": "pobreza",
+   "nombre": "Pobreza",
+   "indicador": "Pobreza multidimensional",
+   "explicacion": "Personas con carencias en educación, salud, trabajo o vivienda. Promedio de los municipios según su población actual.",
+   "unidad": "%",
+   "decimales": 1,
+   "masEsMejor": false,
+   "anio": 2018,
+   "fuente": "DANE, censo de población",
+   "url": "https://geoportal.dane.gov.co/mparcgis/rest/services/INDICADORES_COND_DE_VIDA/Serv_Mpios_IndPobrezaMultidimensional_2018/MapServer"
+  },
+  {
+   "id": "seguridad",
+   "nombre": "Seguridad",
+   "indicador": "Homicidios por 100.000 habitantes",
+   "explicacion": "Homicidios registrados durante todo el año.",
+   "unidad": "",
+   "decimales": 1,
+   "masEsMejor": false,
+   "anio": 2025,
+   "fuente": "Policía Nacional y Ministerio de Defensa",
+   "url": "https://www.datos.gov.co/d/m8fd-ahd9"
+  },
+  {
+   "id": "ambiente",
+   "nombre": "Medio ambiente",
+   "indicador": "Bosque perdido en un año",
+   "explicacion": "Superficie deforestada como parte del bosque natural del departamento.",
+   "unidad": "%",
+   "decimales": 2,
+   "masEsMejor": false,
+   "anio": 2023,
+   "fuente": "IDEAM, monitoreo de bosques",
+   "url": "https://visualizador.ideam.gov.co/gisserver/rest/services/Hosted/Vista_Departamental/FeatureServer/0"
+  },
+  {
+   "id": "conectividad",
+   "nombre": "Conectividad",
+   "indicador": "Accesos a internet fijo por 100 habitantes",
+   "explicacion": "Conexiones fijas activas en el segundo trimestre.",
+   "unidad": "",
+   "decimales": 1,
+   "masEsMejor": true,
+   "anio": 2026,
+   "fuente": "Ministerio TIC",
+   "url": "https://www.datos.gov.co/d/wym4-7diu"
+  }
+ ],
+ "departamentos": [
+  {
+   "codigo": "11",
+   "nombre": "Bogotá, D. C.",
+   "poblacion": 7935754,
+   "valores": {
+    "energia": 0.24,
+    "agua": 3.9,
+    "educacion": 90.6,
+    "salud": 70.94,
+    "economia": 49.73,
+    "pobreza": 9,
+    "seguridad": 14.94,
+    "ambiente": null,
+    "conectividad": 32.82
+   }
+  },
+  {
+   "codigo": "13",
+   "nombre": "Bolívar",
+   "poblacion": 2290738,
+   "valores": {
+    "energia": 5.22,
+    "agua": 6.09,
+    "educacion": 97.75,
+    "salud": 94.35,
+    "economia": 25.2,
+    "pobreza": 37.95,
+    "seguridad": 31.77,
+    "ambiente": 0.359,
+    "conectividad": 14.7
+   }
+  },
+  {
+   "codigo": "15",
+   "nombre": "Boyacá",
+   "poblacion": 1335410,
+   "valores": {
+    "energia": 2.44,
+    "agua": 5.65,
+    "educacion": 89.59,
+    "salud": 89.74,
+    "economia": 32.18,
+    "pobreza": 25.71,
+    "seguridad": 5.82,
+    "ambiente": 0.044,
+    "conectividad": 15.88
+   }
+  },
+  {
+   "codigo": "17",
+   "nombre": "Caldas",
+   "poblacion": 1055925,
+   "valores": {
+    "energia": 1.14,
+    "agua": 2.76,
+    "educacion": 77.75,
+    "salud": 87.38,
+    "economia": 24.94,
+    "pobreza": 22.75,
+    "seguridad": 13.41,
+    "ambiente": 0.073,
+    "conectividad": 19.37
+   }
+  },
+  {
+   "codigo": "18",
+   "nombre": "Caquetá",
+   "poblacion": 433247,
+   "valores": {
+    "energia": 14.95,
+    "agua": 3.04,
+    "educacion": 82.14,
+    "salud": 83.91,
+    "economia": 14.54,
+    "pobreza": 44.28,
+    "seguridad": 26.23,
+    "ambiente": 0.199,
+    "conectividad": 8.97
+   }
+  },
+  {
+   "codigo": "19",
+   "nombre": "Cauca",
+   "poblacion": 1605145,
+   "valores": {
+    "energia": 7.01,
+    "agua": 7.71,
+    "educacion": 82.53,
+    "salud": 93.93,
+    "economia": 18.17,
+    "pobreza": 38.24,
+    "seguridad": 53.33,
+    "ambiente": 0.042,
+    "conectividad": 8.97
+   }
+  },
+  {
+   "codigo": "20",
+   "nombre": "Cesar",
+   "poblacion": 1432338,
+   "valores": {
+    "energia": 3.99,
+    "agua": 9.68,
+    "educacion": 84.68,
+    "salud": 91.58,
+    "economia": 23.93,
+    "pobreza": 38.52,
+    "seguridad": 26.15,
+    "ambiente": 0.058,
+    "conectividad": 10.09
+   }
+  },
+  {
+   "codigo": "23",
+   "nombre": "Córdoba",
+   "poblacion": 1942796,
+   "valores": {
+    "energia": 3.1,
+    "agua": 12.65,
+    "educacion": 85.71,
+    "salud": 92.97,
+    "economia": 14.61,
+    "pobreza": 44.78,
+    "seguridad": 9.43,
+    "ambiente": 0.263,
+    "conectividad": 7.36
+   }
+  },
+  {
+   "codigo": "25",
+   "nombre": "Cundinamarca",
+   "poblacion": 3758429,
+   "valores": {
+    "energia": 1.53,
+    "agua": 3.21,
+    "educacion": 89.44,
+    "salud": 84.94,
+    "economia": 28.85,
+    "pobreza": 16.32,
+    "seguridad": 13.15,
+    "ambiente": 0.038,
+    "conectividad": 21.78
+   }
+  },
+  {
+   "codigo": "27",
+   "nombre": "Chocó",
+   "poblacion": 624040,
+   "valores": {
+    "energia": 20.1,
+    "agua": 43.32,
+    "educacion": 85.74,
+    "salud": 77.56,
+    "economia": 11.42,
+    "pobreza": 63.77,
+    "seguridad": 31.87,
+    "ambiente": 0.151,
+    "conectividad": 6.02
+   }
+  },
+  {
+   "codigo": "41",
+   "nombre": "Huila",
+   "poblacion": 1217671,
+   "valores": {
+    "energia": 4.28,
+    "agua": 2.73,
+    "educacion": 87.97,
+    "salud": 89.05,
+    "economia": 22.38,
+    "pobreza": 32.27,
+    "seguridad": 32.36,
+    "ambiente": 0.021,
+    "conectividad": 15.28
+   }
+  },
+  {
+   "codigo": "44",
+   "nombre": "La Guajira",
+   "poblacion": 1088803,
+   "valores": {
+    "energia": 16.06,
+    "agua": 5.62,
+    "educacion": 100.12,
+    "salud": 96.81,
+    "economia": 18.87,
+    "pobreza": 59.99,
+    "seguridad": 24.12,
+    "ambiente": 0.222,
+    "conectividad": 8.65
+   }
+  },
+  {
+   "codigo": "47",
+   "nombre": "Magdalena",
+   "poblacion": 1542537,
+   "valores": {
+    "energia": 5.14,
+    "agua": 6.02,
+    "educacion": 93.14,
+    "salud": 92.63,
+    "economia": 14.56,
+    "pobreza": 42.67,
+    "seguridad": 38.46,
+    "ambiente": 0.119,
+    "conectividad": 11.48
+   }
+  },
+  {
+   "codigo": "50",
+   "nombre": "Meta",
+   "poblacion": 1174004,
+   "valores": {
+    "energia": 7.1,
+    "agua": 10.99,
+    "educacion": 90.29,
+    "salud": 85.59,
+    "economia": 47.53,
+    "pobreza": 24.86,
+    "seguridad": 29.22,
+    "ambiente": 0.352,
+    "conectividad": 18.16
+   }
+  },
+  {
+   "codigo": "52",
+   "nombre": "Nariño",
+   "poblacion": 1727849,
+   "valores": {
+    "energia": 6.82,
+    "agua": 15.73,
+    "educacion": 76.31,
+    "salud": 79.52,
+    "economia": 13.73,
+    "pobreza": 39.78,
+    "seguridad": 17.39,
+    "ambiente": 0.084,
+    "conectividad": 9.07
+   }
+  },
+  {
+   "codigo": "54",
+   "nombre": "Norte de Santander",
+   "poblacion": 1723298,
+   "valores": {
+    "energia": 4.14,
+    "agua": 2.48,
+    "educacion": 87.85,
+    "salud": 90.33,
+    "economia": 14.71,
+    "pobreza": 33.92,
+    "seguridad": 46.16,
+    "ambiente": 0.47,
+    "conectividad": 15.53
+   }
+  },
+  {
+   "codigo": "63",
+   "nombre": "Quindío",
+   "poblacion": 570728,
+   "valores": {
+    "energia": 0.88,
+    "agua": 0.71,
+    "educacion": 90.05,
+    "salud": 86.3,
+    "economia": 23.37,
+    "pobreza": 18.13,
+    "seguridad": 35.18,
+    "ambiente": 0.008,
+    "conectividad": 25.74
+   }
+  },
+  {
+   "codigo": "66",
+   "nombre": "Risaralda",
+   "poblacion": 974793,
+   "valores": {
+    "energia": 0.55,
+    "agua": 7.16,
+    "educacion": 93.2,
+    "salud": 90.14,
+    "economia": 26.94,
+    "pobreza": 19.99,
+    "seguridad": 40.63,
+    "ambiente": 0.023,
+    "conectividad": 26.22
+   }
+  },
+  {
+   "codigo": "68",
+   "nombre": "Santander",
+   "poblacion": 2407319,
+   "valores": {
+    "energia": 0.88,
+    "agua": 4.51,
+    "educacion": 92.94,
+    "salud": 83,
+    "economia": 42.89,
+    "pobreza": 22.33,
+    "seguridad": 20.52,
+    "ambiente": 0.296,
+    "conectividad": 19.59
+   }
+  },
+  {
+   "codigo": "70",
+   "nombre": "Sucre",
+   "poblacion": 1026669,
+   "valores": {
+    "energia": 3.15,
+    "agua": 10.45,
+    "educacion": 90.63,
+    "salud": 86.19,
+    "economia": 12.64,
+    "pobreza": 46.43,
+    "seguridad": 18.78,
+    "ambiente": 0.179,
+    "conectividad": 10.34
+   }
+  },
+  {
+   "codigo": "73",
+   "nombre": "Tolima",
+   "poblacion": 1392119,
+   "valores": {
+    "energia": 2.15,
+    "agua": 13.15,
+    "educacion": 97.06,
+    "salud": 89.26,
+    "economia": 24.31,
+    "pobreza": 28.05,
+    "seguridad": 23.51,
+    "ambiente": 0.05,
+    "conectividad": 21.4
+   }
+  },
+  {
+   "codigo": "76",
+   "nombre": "Valle del Cauca",
+   "poblacion": 4654435,
+   "valores": {
+    "energia": 1.17,
+    "agua": 5.36,
+    "educacion": 75.84,
+    "salud": 93.86,
+    "economia": 32.88,
+    "pobreza": 16.33,
+    "seguridad": 51.54,
+    "ambiente": 0.024,
+    "conectividad": 25.9
+   }
+  },
+  {
+   "codigo": "81",
+   "nombre": "Arauca",
+   "poblacion": 323346,
+   "valores": {
+    "energia": 7.37,
+    "agua": 7.51,
+    "educacion": 88.76,
+    "salud": 90.76,
+    "economia": 27.4,
+    "pobreza": 42.44,
+    "seguridad": 37.1,
+    "ambiente": 0.389,
+    "conectividad": 14.1
+   }
+  },
+  {
+   "codigo": "85",
+   "nombre": "Casanare",
+   "poblacion": 488258,
+   "valores": {
+    "energia": 6.19,
+    "agua": 1.91,
+    "educacion": 91.02,
+    "salud": 93.34,
+    "economia": 48.15,
+    "pobreza": 29.96,
+    "seguridad": 19.5,
+    "ambiente": 0.252,
+    "conectividad": 14.33
+   }
+  },
+  {
+   "codigo": "86",
+   "nombre": "Putumayo",
+   "poblacion": 398933,
+   "valores": {
+    "energia": 20.99,
+    "agua": 21.78,
+    "educacion": 80.01,
+    "salud": 97.63,
+    "economia": 15.13,
+    "pobreza": 40.53,
+    "seguridad": 20.81,
+    "ambiente": 0.296,
+    "conectividad": 8.21
+   }
+  },
+  {
+   "codigo": "88",
+   "nombre": "San Andrés y Providencia",
+   "poblacion": 62068,
+   "valores": {
+    "energia": 0.57,
+    "agua": 2.09,
+    "educacion": 94,
+    "salud": 89.41,
+    "economia": 36.19,
+    "pobreza": 16.5,
+    "seguridad": 64.33,
+    "ambiente": 0,
+    "conectividad": 26.61
+   }
+  },
+  {
+   "codigo": "91",
+   "nombre": "Amazonas",
+   "poblacion": 88555,
+   "valores": {
+    "energia": 20.37,
+    "agua": 13.56,
+    "educacion": 74.82,
+    "salud": 78.13,
+    "economia": 14,
+    "pobreza": 60.11,
+    "seguridad": 18.29,
+    "ambiente": 0.018,
+    "conectividad": 8.05
+   }
+  },
+  {
+   "codigo": "94",
+   "nombre": "Guainía",
+   "poblacion": 60493,
+   "valores": {
+    "energia": 31.41,
+    "agua": 26.9,
+    "educacion": 71.94,
+    "salud": 86.44,
+    "economia": 9.84,
+    "pobreza": 75,
+    "seguridad": 6.75,
+    "ambiente": 0.027,
+    "conectividad": 5.12
+   }
+  },
+  {
+   "codigo": "95",
+   "nombre": "Guaviare",
+   "poblacion": 105855,
+   "valores": {
+    "energia": 24.71,
+    "agua": 3.25,
+    "educacion": 74.11,
+    "salud": 96.73,
+    "economia": 12.82,
+    "pobreza": 47.58,
+    "seguridad": 66.84,
+    "ambiente": 0.247,
+    "conectividad": 8.48
+   }
+  },
+  {
+   "codigo": "97",
+   "nombre": "Vaupés",
+   "poblacion": 50322,
+   "valores": {
+    "energia": 47.26,
+    "agua": 14.26,
+    "educacion": 53.45,
+    "salud": 88.57,
+    "economia": 8.98,
+    "pobreza": 79.13,
+    "seguridad": 8.14,
+    "ambiente": 0.038,
+    "conectividad": 3.23
+   }
+  },
+  {
+   "codigo": "99",
+   "nombre": "Vichada",
+   "poblacion": 129304,
+   "valores": {
+    "energia": 44.58,
+    "agua": 9.31,
+    "educacion": 68.25,
+    "salud": 71.2,
+    "economia": 8.59,
+    "pobreza": 81.17,
+    "seguridad": 8.63,
+    "ambiente": 0.069,
+    "conectividad": 5.45
+   }
+  },
+  {
+   "codigo": "05",
+   "nombre": "Antioquia",
+   "poblacion": 6994317,
+   "valores": {
+    "energia": 1.09,
+    "agua": 3.71,
+    "educacion": 89.85,
+    "salud": 87.53,
+    "economia": 33.74,
+    "pobreza": 21.93,
+    "seguridad": 25.25,
+    "ambiente": 0.376,
+    "conectividad": 26.64
+   }
+  },
+  {
+   "codigo": "08",
+   "nombre": "Atlántico",
+   "poblacion": 2859139,
+   "valores": {
+    "energia": 1.07,
+    "agua": 1.09,
+    "educacion": 92.31,
+    "salud": 99.97,
+    "economia": 25.04,
+    "pobreza": 22.8,
+    "seguridad": 30.09,
+    "ambiente": 0.113,
+    "conectividad": 17.17
+   }
+  }
+ ]
+}
