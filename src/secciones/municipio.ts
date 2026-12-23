@@ -89,14 +89,14 @@ function enElMunicipio(codigo: string, g: Geografia): Dibujo | null {
 
 // --- Las pantallas ---
 /** El mapa es para orientarse: pequeño y fijo arriba a la izquierda. La información usa el resto. */
-const marco = (mapa: string, cabeza: string, alLado: string, debajo = '') => `<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
-  <div class="tarjeta relative overflow-hidden p-2 max-md:mx-auto max-md:w-full max-md:max-w-64 md:sticky md:top-15" data-mapa>${mapa}</div>
+const marco = (codigo: string, mapa: string, cabeza: string, alLado: string, debajo = '') => `<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
+  <div class="tarjeta overflow-hidden p-2 max-md:mx-auto max-md:w-full max-md:max-w-64 md:sticky md:top-15">${codigo && subir(codigo)}<div class="relative" data-mapa>${mapa}</div></div>
   <div class="@container min-w-0">${cabeza}<div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3" data-lado>${alLado}</div>${debajo}</div></div>`;
 const CARGANDO = '<p class="grid h-full min-h-80 place-items-center text-base text-tinta-3" role="status">Cargando el mapa…</p>';
 const FALLO = '<div class="grid h-full min-h-80 place-items-center p-5 text-center" role="alert"><div><p class="text-base text-tinta">No se pudo cargar el mapa. Revisa tu conexión.</p><button type="button" data-reintentar class="boton mt-4 min-h-11">Intentar de nuevo</button></div></div>';
 const subir = (codigo: string) => {
   const pasos = camino(codigo), padre = pasos.at(-2) ?? '';
-  return `<button type="button" data-lugar="${padre}" data-atras class="boton min-h-11">${ATRAS}Volver a ${seguro(nombreDe(padre)!)}</button>`;
+  return `<button type="button" data-lugar="${padre}" data-atras aria-label="Volver a ${seguro(nombreDe(padre)!)}" class="volver-mapa">${ATRAS}<span class="truncate">${seguro(nombreDe(padre)!)}</span></button>`;
 };
 const irAlMio = (codigo: string) => {
   const mio = miCodigo();
@@ -121,6 +121,7 @@ function violencia(codigo: string) {
     <p class="mt-1 text-tinta-3">En ${SEGURIDAD.anio}. ${frente}</p>`;
 }
 const seguridad = (codigo: string) => `<div class="mt-3">${bloque('Seguridad', 'Dato oficial', `${violencia(codigo)}<button type="button" data-tema="seguridad" class="boton mt-4 min-h-11">Comparar departamentos</button>`)}</div>`;
+const acciones = (botones: string) => botones && `<nav aria-label="Mi municipio" class="mt-4 flex flex-wrap gap-2">${botones}</nav>`;
 const comoEsta = (codigo: string) => {
   const d = comoVa(codigo.slice(0, 2)), nombre = nombreDepto(codigo);
   return bloque(`Cómo está ${nombre}`, codigo.startsWith('11') ? 'Dato oficial' : 'Dato oficial del departamento', `<p class="mt-3 text-base">${d.palabra === null ? `Faltan datos para comparar a ${nombre} con los demás departamentos.` : `Frente a los demás departamentos, <strong class="font-semibold text-tinta">va ${d.palabra}</strong>: puesto ${d.puesto} de ${d.de}. El 1 es el mejor.`}</p>
@@ -129,7 +130,7 @@ const comoEsta = (codigo: string) => {
     <button type="button" data-departamento="${codigo.slice(0, 2)}" class="boton mt-4 min-h-11">Ver ${nombre} completo</button>`);
 };
 
-const pais = () => marco(dibujar(enElPais()), `
+const pais = () => marco('', dibujar(enElPais()), `
   <div>${cabecera('Colombia, por regiones', 'Pulsa una región para ver sus departamentos. Después puedes entrar a cada municipio y a sus pueblos.', false)}</div>
   ${miCodigo() ? `<nav aria-label="Mi municipio" class="mt-5">${irAlMio('')}</nav>` : ''}`,
   `<div><label for="busca-municipio" class="mb-2 block text-base font-medium text-tinta">Busca tu municipio</label>
@@ -138,17 +139,15 @@ const pais = () => marco(dibujar(enElPais()), `
     <div data-niveles>${lista('Las 6 regiones', regiones.map((r) => ({ codigo: r.id, nombre: r.nombre, nota: `${r.que} ${r.deptos.length === 1 ? '1 departamento' : `${r.deptos.length} departamentos`}.` })))}</div>`,
   '<p class="mt-4 max-w-prose text-base text-tinta-3">Para que sea fácil, cada departamento está completo en una sola región. En realidad, algunos tienen partes en dos o más.</p>' + seguridad(''));
 
-const region = (r: Region) => marco(dibujar(enLaRegion(r)), `
-  <nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${subir(r.id)}</nav>
+const region = (r: Region) => marco(r.id, dibujar(enLaRegion(r)), `
   <div>${cabecera(`Región ${r.nombre}`, `${r.que} Tiene ${gente(habitantes(r.id))}. Pulsa un departamento${r.id === 'insular' ? '' : ' o un punto, que es su capital'}.`, false)}</div>`,
   lista(r.deptos.length === 1 ? 'Su departamento' : `Sus ${r.deptos.length} departamentos`, r.deptos.map((c) => ({ codigo: c, nombre: nombreDepto(c), nota: `${c === '11' ? 'Capital de Colombia' : `Capital: ${c === '25' ? 'Bogotá' : nombreDe(`${c}001`)}`} · ${gente(habitantes(c))}` })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))), seguridad(r.id));
 
 function departamento(codigo: string) {
   const ls = enDepartamento(codigo);
   const sinMapa = ls.filter((l) => l.poblacion === null).map((l) => l.nombre);
-  return marco(CARGANDO, `
-  <nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${subir(codigo)}${irAlMio(codigo)}</nav>
-  <div>${cabecera(nombreDepto(codigo), `Departamento de la región ${regionDe(codigo)!.nombre}. Tiene ${gente(habitantes(codigo))}. Pulsa un municipio.`, false)}</div>`,
+  return marco(codigo, CARGANDO, `
+  <div>${cabecera(nombreDepto(codigo), `Departamento de la región ${regionDe(codigo)!.nombre}. Tiene ${gente(habitantes(codigo))}. Pulsa un municipio.`, false)}</div>${acciones(irAlMio(codigo))}`,
   lista(`Sus ${ls.length} municipios`, ordenados(ls).map(deMunicipio)), `
   ${sinMapa.length ? `<p class="mt-4 max-w-prose text-base text-tinta-3">${sinMapa.join(', ')} está en la lista, pero no en el mapa: es un municipio nuevo y los límites que usamos son anteriores.</p>` : ''}
   <div class="mt-3">${comoEsta(codigo)}</div>`);
@@ -161,12 +160,10 @@ const sinDatos = (codigo: string) => `<div class="mt-3 grid grid-cols-[minmax(0,
 function municipio(codigo: string) {
   const l = municipioDe(codigo)!, m = conDatos(codigo), mio = miCodigo() === codigo;
   const que = codigo === '11001' ? 'Capital de Colombia' : l.capital ? `Capital de ${nombreDepto(codigo)}` : l.tipo === 'Área no municipalizada' ? `Área sin alcaldía propia, en ${nombreDepto(codigo)}` : `Municipio de ${nombreDepto(codigo)}`;
-  return marco(CARGANDO, `
-  <nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${subir(codigo)}${mio ? '' : `<button type="button" data-elegir="${codigo}" class="boton min-h-11">Vivo aquí</button>`}${irAlMio(codigo)}</nav>
-  <div data-id="${codigo}">${cabecera(l.nombre, `${mio ? 'Tu municipio. ' : ''}${que}. ${l.poblacion ? `Tiene ${gente(l.poblacion)}.` : 'Falta el dato de cuánta gente vive aquí.'} ${codigo === '27493' ? '' : 'Los puntos del mapa son sus pueblos.'}`, false)}</div>`, '', m ? detalle(m) : sinDatos(codigo));
+  return marco(codigo, CARGANDO, `
+  <div data-id="${codigo}">${cabecera(l.nombre, `${mio ? 'Tu municipio. ' : ''}${que}. ${l.poblacion ? `Tiene ${gente(l.poblacion)}.` : 'Falta el dato de cuánta gente vive aquí.'} ${codigo === '27493' ? '' : 'Los puntos del mapa son sus pueblos.'}`, false)}</div>${acciones(`${mio ? '' : `<button type="button" data-elegir="${codigo}" class="boton min-h-11">Vivo aquí</button>`}${irAlMio(codigo)}`)}`, '', m ? detalle(m) : sinDatos(codigo));
 }
-const pueblo = (codigo: string) => marco(CARGANDO, `
-  <nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${subir(codigo)}</nav>
+const pueblo = (codigo: string) => marco(codigo, CARGANDO, `
   <div data-pueblo>${cabecera(esCabecera(codigo) ? nombreDe(codigo.slice(0, 5))! : 'Pueblo', `En ${nombreDe(codigo.slice(0, 5))}, ${nombreDepto(codigo)}.`, false)}</div>`, '');
 
 function detalle(m: Municipio) {

@@ -194,6 +194,11 @@
 .mapa-niveles .marca { fill: var(--color-escala-4); stroke: var(--color-lienzo); stroke-width: 1.5; transition: fill var(--rapida); }
 .mapa-niveles .punto:is(.principal, .actual, .cerca) .marca { fill: #fff; }
 .mapa-niveles .punto:is(.actual, .cerca) .marca { stroke: #fff; stroke-width: 5; stroke-opacity: 0.35; }
+/* Subir un nivel: pequeño y dentro del mapa. */
+.volver-mapa { display: inline-flex; max-width: 100%; min-height: 1.75rem; align-items: center; gap: 0.25rem; padding: 0 0.625rem 0 0.375rem; border-radius: var(--radius-control); color: var(--color-tinta-2); font-weight: 500; transition: background var(--rapida), color var(--rapida); }
+.volver-mapa:hover { background: var(--color-relleno); color: var(--color-tinta); }
+.volver-mapa:active { background: var(--color-relleno-2); }
+@media (pointer: coarse) { .volver-mapa { min-height: 2.75rem; } }
 .fila.cerca { background: var(--color-relleno); }
 .globo-mapa { position: absolute; z-index: 1; max-width: 16rem; padding: 0.375rem 0.625rem; border: 1px solid var(--color-linea-2); border-radius: var(--radius-control); background: var(--color-panel); color: var(--color-tinta); font-size: 1rem; font-weight: 500; pointer-events: none; opacity: 0; transition: opacity var(--rapida); }
 .globo-mapa.visible { opacity: 1; }
