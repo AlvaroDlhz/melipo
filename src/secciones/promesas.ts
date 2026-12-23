@@ -32,16 +32,16 @@ const resumen = (c: CargoId) => `
   <span class="flex h-3 gap-1" aria-hidden="true">${contar(c).map(({ e, n }) => `<span class="rounded-[3px] ${ESTADOS[e].tono}" style="flex:${n}"></span>`).join('')}</span>
   <span class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-base text-tinta-2">${contar(c).map(({ e, n }) => `<span class="inline-flex items-center gap-2">${muestra(e)}${n} ${nombre(e, n).toLowerCase()}</span>`).join('')}</span>`;
 
-const reglas = `<section class="tarjeta mt-10 p-5"><h3 class="text-lg font-semibold">¿Cómo decidimos si va bien?</h3>
-  <p class="mt-2 max-w-prose text-base">Melipo no opina. Hace la misma cuenta para todas las personas: mira cuánto ha avanzado y cuánto tiempo ha pasado. A quien lleva poco tiempo se le espera poco avance.</p>
-  <dl class="mt-4 grid gap-4 md:grid-cols-2">${ORDEN.map((e) => `<div><dt class="flex items-center gap-2 text-base font-semibold text-tinta">${muestra(e)}${ESTADOS[e].uno}</dt><dd class="text-base">${ESTADOS[e].regla}</dd></div>`).join('')}</dl></section>`;
+const reglas = `<section class="tarjeta mt-3 p-5"><h3 class="text-lg font-semibold">¿Cómo decidimos si va bien?</h3>
+  <p class="mt-1 max-w-[110ch] text-base">Melipo no opina. Hace la misma cuenta para todas las personas: mira cuánto ha avanzado y cuánto tiempo ha pasado. A quien lleva poco tiempo se le espera poco avance.</p>
+  <dl class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-x-6 gap-y-4">${ORDEN.map((e) => `<div><dt class="flex items-center gap-2 text-base font-semibold text-tinta">${muestra(e)}${ESTADOS[e].uno}</dt><dd class="text-base">${ESTADOS[e].regla}</dd></div>`).join('')}</dl></section>`;
 
 const inicio = () => `
   ${cabecera('¿Cumplen lo que prometen?', 'Comparamos lo que prometió cada persona con lo que ha hecho. Toca una para ver sus promesas.')}
-  <ul class="mt-5 grid gap-3">${CARGOS.map((id) => { const c = quien(id); return `<li class="grid min-w-0"><button type="button" data-cargo="${id}" class="ficha min-w-0 p-5 text-left">
+  <ul class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-3">${CARGOS.map((id) => { const c = quien(id); return `<li class="grid min-w-0"><button type="button" data-cargo="${id}" class="ficha flex min-w-0 flex-col p-5 text-left">
     <span class="flex items-center gap-4">${retrato(id, 'size-18')}<span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.persona}</span>
       <span class="block text-base text-tinta-2">${c.cargo}</span><span class="block text-tinta-3">Lleva ${tiempo(id)} en el cargo</span></span>${FLECHA}</span>
-    <span class="mt-5 block">${resumen(id)}</span></button></li>`; }).join('')}</ul>
+    <span class="mt-auto block pt-5">${resumen(id)}</span></button></li>`; }).join('')}</ul>
   ${reglas}`;
 
 function tarjeta(p: Promesa) {
@@ -62,19 +62,22 @@ const pantalla = (id: CargoId) => {
   const c = quien(id), total = promesas.filter((p) => p.cargo === id).length;
   const boton = (f: string, texto: string) => `<button type="button" data-filtro="${f}" aria-pressed="false" class="boton min-h-11">${texto}</button>`;
   return `
-    <nav aria-label="Volver" class="mb-6"><button type="button" data-volver class="boton min-h-11">${ATRAS}Volver a todas las personas</button></nav>
-    <div class="flex items-center gap-4">${retrato(id, 'size-18')}<div class="min-w-0 flex-1">${cabecera(c.persona, `${c.cargo} desde ${personas[id]!.desde}. Lleva ${tiempo(id)} en el cargo.`)}</div></div>
-    <div class="tarjeta mt-5 p-5"><p class="mb-4 text-base font-semibold text-tinta">Hizo ${total} promesas</p>${resumen(id)}</div>
-    <div role="group" aria-label="Ver promesas por estado" class="mt-5 flex flex-wrap gap-2">${boton('', `Todas (${total})`)}${contar(id).map(({ e, n }) => boton(e, `${nombre(e, n)} (${n})`)).join('')}</div>
-    <p data-cuantas aria-live="polite" class="mt-4 text-base text-tinta-2"></p>
-    <ul data-lista class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2"></ul>
-    <button type="button" data-perfil="${id}" class="ficha mt-3 flex w-full items-center gap-3 p-5 text-left"><span class="min-w-0 flex-1"><span class="block text-lg font-semibold text-tinta">Ver el perfil de ${c.persona}</span><span class="text-base text-tinta-2">Su trabajo, su historia y sus estudios.</span></span>${FLECHA}</button>
+    <nav aria-label="Volver" class="mb-4"><button type="button" data-volver class="boton min-h-11">${ATRAS}Volver a todas las personas</button></nav>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-3">
+      <header class="tarjeta flex items-center gap-4 p-5">${retrato(id, 'size-18')}<div class="min-w-0 flex-1"><h2 tabindex="-1" class="text-lg leading-tight font-semibold outline-none">${c.persona}</h2>
+        <p class="mt-1 text-base text-tinta-2">${c.cargo} desde ${personas[id]!.desde}. Lleva ${tiempo(id)} en el cargo.</p><p class="mt-2"><span class="etiqueta">Datos de ejemplo</span></p></div></header>
+      <div class="tarjeta p-5"><p class="mb-4 text-base font-semibold text-tinta">Hizo ${total} promesas</p>${resumen(id)}</div>
+      <button type="button" data-perfil="${id}" class="ficha flex items-center gap-3 p-5 text-left"><span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">Ver el perfil de ${c.persona}</span><span class="mt-1 block text-base text-tinta-2">Su trabajo, su historia y sus estudios.</span></span>${FLECHA}</button>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2"><div role="group" aria-label="Ver promesas por estado" class="flex flex-wrap gap-2">${boton('', `Todas (${total})`)}${contar(id).map(({ e, n }) => boton(e, `${nombre(e, n)} (${n})`)).join('')}</div>
+      <p data-cuantas aria-live="polite" class="text-base text-tinta-2"></p></div>
+    <ul data-lista class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))] gap-3"></ul>
     ${reglas}`;
 };
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   let cargo: CargoId | null = null;
 
   function filtrar(f: string) {

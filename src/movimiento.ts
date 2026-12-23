@@ -79,7 +79,7 @@ export function contar(el: HTMLElement, hasta: number) {
 export function reordenar(lista: HTMLElement, filas: HTMLElement[]) {
   if (filas.every((f, i) => lista.children[i] === f)) return;
   const animar = !reducido() && lista.offsetParent !== null;
-  const antes = animar ? filas.map((f) => f.getBoundingClientRect().top) : [];
+  const antes = animar ? filas.map((f) => f.getBoundingClientRect()) : [];
   const foco = document.activeElement;
   const scroll = lista.scrollTop;
   lista.replaceChildren(...filas);
@@ -87,14 +87,14 @@ export function reordenar(lista: HTMLElement, filas: HTMLElement[]) {
   if (foco instanceof HTMLElement && lista.contains(foco)) foco.focus({ preventScroll: true });
   if (!animar) return;
   for (const f of filas) for (const a of f.getAnimations()) a.cancel();
-  const despues = filas.map((f) => f.getBoundingClientRect().top);
+  const despues = filas.map((f) => f.getBoundingClientRect());
   const opciones = { duration: ms('--d-datos'), easing: variable('--curva') };
   filas.forEach((f, i) => {
-    const salto = antes[i]! - despues[i]!;
-    if (Math.abs(salto) < 1) return;
+    const salto = antes[i]!.top - despues[i]!.top, lado = antes[i]!.left - despues[i]!.left;
+    if (Math.abs(salto) < 1 && Math.abs(lado) < 1) return;
     // Las que suben pasan por encima de las que bajan.
     const zIndex = salto > 0 ? 1 : 0;
-    f.animate([{ transform: `translateY(${salto}px)`, zIndex }, { transform: 'none', zIndex }], opciones);
+    f.animate([{ transform: `translate(${lado}px, ${salto}px)`, zIndex }, { transform: 'none', zIndex }], opciones);
   });
 }
 

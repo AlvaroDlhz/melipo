@@ -12,7 +12,7 @@ type Pantalla = 'inicio' | 'reportar' | 'proponer';
 const TITULOS = { reportar: 'Reportar un problema', proponer: 'Proponer una idea' };
 
 const PRIMARIO = 'boton min-h-11 border-transparent bg-primario text-base text-sobre-primario hover:bg-primario-2 hover:text-sobre-primario';
-const AVISO = '<p class="tarjeta mt-5 max-w-prose p-4 text-base text-tinta">Es una prueba: queda guardado solo en este aparato y nadie más lo ve; ninguna entidad lo recibe. No escribas nombres, teléfonos ni otros datos personales.</p>';
+const AVISO = '<p class="text-base text-tinta">Es una prueba: queda guardado solo en este aparato y nadie más lo ve; ninguna entidad lo recibe. No escribas nombres, teléfonos ni otros datos personales.</p>';
 const NO_GUARDA = 'No se pudo guardar en este aparato. Puede que no quede espacio o que el navegador no lo permita.';
 const fecha = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -22,23 +22,27 @@ const opciones = (primera: string, lista: [string, string][]) => `<option value=
 const LUGARES = [...municipios].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((m): [string, string] => [m.id, m.nombre]);
 const OTRO: [string, string] = ['otro', 'Otro municipio'];
 
+/** En los formularios de dos columnas, lo que ocupa las dos. */
+const ANCHO = 'md:col-span-2';
 /** Un campo con su etiqueta, su ayuda y el sitio de su error. */
-const campo = (form: string, nombre: string, etiqueta: string, control: (atributos: string) => string, ayuda = '') => {
+const campo = (form: string, nombre: string, etiqueta: string, control: (atributos: string) => string, ayuda = '', clase = '') => {
   const id = `${form}-${nombre}`;
-  return `<div class="min-w-0"><label for="${id}" class="block text-base font-medium text-tinta">${etiqueta}</label>${ayuda ? `<p id="${id}-ayuda" class="text-tinta-3">${ayuda}</p>` : ''}
+  return `<div class="min-w-0 ${clase}"><label for="${id}" class="block text-base font-medium text-tinta">${etiqueta}</label>${ayuda ? `<p id="${id}-ayuda" class="text-tinta-3">${ayuda}</p>` : ''}
     <div class="mt-2 flex">${control(`id="${id}" name="${nombre}" aria-describedby="${ayuda ? `${id}-ayuda ` : ''}${id}-error"`)}</div>
     <p id="${id}-error" data-error="${nombre}" class="mt-1.5 text-base font-medium text-tinta" hidden></p></div>`;
 };
 const elegir = (lista: string) => (a: string) => `<select ${a} required class="${CAMPO}">${lista}</select>`;
 const escribir = (max: number, requerido = true) => (a: string) => `<input ${a} type="text" maxlength="${max}" autocomplete="off" ${requerido ? 'required' : ''} class="${CAMPO}" />`;
 const explicar = (max: number) => (a: string) => `<textarea ${a} rows="4" maxlength="${max}" required class="${CAMPO} h-auto min-h-28 py-2.5"></textarea>`;
-const formulario = (cual: keyof typeof TITULOS, intro: string, volver: string, campos: string, enviar: string) => `<div data-pantalla="${cual}" hidden>
-  <nav aria-label="Volver" class="mb-6"><button type="button" data-ver="inicio" class="boton min-h-11">${ATRAS}Volver a «${volver}»</button></nav>
-  ${cabecera(TITULOS[cual], intro, false)}${AVISO}
-  <form novalidate data-form="${cual}" class="tarjeta mt-3 grid max-w-prose grid-cols-[minmax(0,1fr)] gap-5 p-5">${campos}
-    <div><button type="submit" class="${PRIMARIO} w-full sm:w-auto">${enviar}</button><p data-fallo role="alert" class="mt-3 text-base text-tinta empty:hidden"></p></div></form></div>`;
+const formulario = (cual: keyof typeof TITULOS, intro: string, volver: string, campos: string, enviar: string, consejo = '') => `<div data-pantalla="${cual}" hidden>
+  <nav aria-label="Volver" class="mb-4"><button type="button" data-ver="inicio" class="boton min-h-11">${ATRAS}Volver a «${volver}»</button></nav>
+  ${cabecera(TITULOS[cual], intro, false)}
+  <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,60rem)_minmax(18rem,1fr)]">
+  <aside class="tarjeta grid max-w-prose gap-3 p-5 max-lg:max-w-none lg:order-2 lg:sticky lg:top-15">${consejo}${AVISO}</aside>
+  <form novalidate data-form="${cual}" class="tarjeta grid grid-cols-[minmax(0,1fr)] gap-5 p-5 md:grid-cols-[repeat(2,minmax(0,1fr))]">${campos}
+    <div class="${ANCHO}"><button type="submit" class="${PRIMARIO} w-full sm:w-auto">${enviar}</button><p data-fallo role="alert" class="mt-3 text-base text-tinta empty:hidden"></p></div></form></div></div>`;
 
-const filtro = (nombre: string, etiqueta: string, lista: string) => `<div class="min-w-0"><label for="ver-${nombre}" class="block text-tinta-2">${etiqueta}</label><div class="mt-1.5 flex"><select id="ver-${nombre}" data-filtro="${nombre}" class="${CAMPO}">${lista}</select></div></div>`;
+const filtro = (nombre: string, etiqueta: string, lista: string) => `<div class="min-w-0 flex-1 basis-full sm:max-w-72 sm:basis-52"><label for="ver-${nombre}" class="block text-tinta-2">${etiqueta}</label><div class="mt-1.5 flex"><select id="ver-${nombre}" data-filtro="${nombre}" class="${CAMPO}">${lista}</select></div></div>`;
 const marca = (texto: string, estado = '') => `<span class="estado" data-estado="${estado}">${texto}</span>`;
 
 const borrar = (id: string, que: string) => `<div class="flex flex-wrap gap-2"><button type="button" data-pide="${id}" class="boton min-h-11" aria-label="Borrar ${que}">Borrar</button></div>`;
@@ -59,29 +63,27 @@ const fichaPropuesta = (p: Propuesta, sumado: boolean) => `<li class="tarjeta fl
   <h3 class="mt-3 text-lg leading-tight font-semibold wrap-anywhere">${seguro(p.titulo)}</h3><p class="mt-2 text-base wrap-anywhere whitespace-pre-line">${seguro(p.cambio)}</p>
   <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">${sumar(p.id, 'La apoyo', seguro(p.titulo), cuentaPropuesta(p, sumado), sumado)}${esMio(p.id) ? borrar(p.id, 'tu propuesta') : ''}</div></li>`;
 
-const LISTA = 'mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2';
+const LISTA = 'mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-3';
+// Los botones, los filtros y la acción van en una sola fila; `contents` deja que cada parte ponga los suyos en ella.
 const plantilla = () => `<div data-pantalla="inicio">
   ${cabecera('Cuenta qué pasa y propón soluciones', 'Mira qué problemas hay en cada lugar y qué ideas tiene la gente. También puedes escribir lo tuyo.')}
-  <div role="group" aria-label="Qué quieres ver" class="mt-5 grid grid-cols-2 gap-2 sm:max-w-md"><button type="button" data-parte="reportes" class="boton min-h-12 min-w-0 text-base">Problemas</button><button type="button" data-parte="propuestas" class="boton min-h-12 min-w-0 text-base">Propuestas</button></div>
-  <p data-aviso role="status" class="tarjeta mt-4 p-4 text-base text-tinta empty:hidden"></p>
-  <div data-seccion="reportes" class="mt-6"><button type="button" data-ver="reportar" class="${PRIMARIO} w-full sm:w-auto">Reportar un problema</button>
-    <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">${filtro('municipio', 'Municipio', opciones('Todos los municipios', [...LUGARES, OTRO]))}${filtro('tipo', 'Qué pasa', opciones('Todos los problemas', Object.entries(TIPOS)))}</div>
-    <p data-cuenta aria-live="polite" class="mt-4 text-tinta-3"></p><ul data-lista="reportes" class="${LISTA}"></ul></div>
-  <div data-seccion="propuestas" class="mt-6" hidden><button type="button" data-ver="proponer" class="${PRIMARIO} w-full sm:w-auto">Proponer una idea</button>
-    <div role="group" aria-label="Ordenar" class="mt-6 flex flex-wrap gap-2"><button type="button" data-orden="apoyos" class="boton min-h-11">Más apoyadas</button><button type="button" data-orden="fecha" class="boton min-h-11">Más recientes</button></div>
-    <p data-cuenta-propuestas aria-live="polite" class="mt-4 text-tinta-3"></p><ul data-lista="propuestas" class="${LISTA}"></ul></div></div>
+  <div class="mt-4 flex flex-wrap items-end gap-3"><div role="group" aria-label="Qué quieres ver" class="grid w-full grid-cols-2 gap-2 sm:w-auto"><button type="button" data-parte="reportes" class="boton min-h-11 min-w-0 text-base">Problemas</button><button type="button" data-parte="propuestas" class="boton min-h-11 min-w-0 text-base">Propuestas</button></div>
+  <p data-aviso role="status" class="tarjeta order-1 basis-full p-4 text-base text-tinta empty:hidden"></p>
+  <div data-seccion="reportes" class="contents">${filtro('municipio', 'Municipio', opciones('Todos los municipios', [...LUGARES, OTRO]))}${filtro('tipo', 'Qué pasa', opciones('Todos los problemas', Object.entries(TIPOS)))}<button type="button" data-ver="reportar" class="${PRIMARIO} w-full sm:ml-auto sm:w-auto">Reportar un problema</button>
+    <div class="order-2 min-w-0 basis-full"><p data-cuenta aria-live="polite" class="text-tinta-3"></p><ul data-lista="reportes" class="${LISTA}"></ul></div></div>
+  <div data-seccion="propuestas" class="contents" hidden><div role="group" aria-label="Ordenar" class="flex flex-wrap gap-2"><button type="button" data-orden="apoyos" class="boton min-h-11">Más apoyadas</button><button type="button" data-orden="fecha" class="boton min-h-11">Más recientes</button></div><button type="button" data-ver="proponer" class="${PRIMARIO} w-full sm:ml-auto sm:w-auto">Proponer una idea</button>
+    <div class="order-2 min-w-0 basis-full"><p data-cuenta-propuestas aria-live="polite" class="text-tinta-3"></p><ul data-lista="propuestas" class="${LISTA}"></ul></div></div></div></div>
   ${formulario('reportar', 'Cuenta qué pasa y dónde. La foto es opcional.', 'Problemas', `
-    <p class="text-base">Si hay peligro ahora mismo, llama al 123.</p>
     ${campo('reportar', 'tipo', '¿Qué pasa?', elegir(opciones('Elige una opción', Object.entries(TIPOS))))}
     ${campo('reportar', 'municipio', '¿En qué municipio?', elegir(opciones('Elige un municipio', [...LUGARES, OTRO])))}
-    ${campo('reportar', 'lugar', 'Barrio o dirección del problema', escribir(MAX.lugar), 'No pongas la dirección de tu casa. Sirve algo cercano, como un parque.')}
-    ${campo('reportar', 'descripcion', 'Cuéntalo con tus palabras', explicar(MAX.descripcion), 'Por ejemplo: desde cuándo pasa y a quién afecta.')}
-    ${campo('reportar', 'foto', 'Foto (opcional)', (a) => `<input ${a} type="file" accept="image/*" class="block min-h-11 w-full min-w-0 text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-linea-2 file:bg-relleno file:px-4 file:font-medium file:text-tinta-2" />`, 'Que no se vean caras, placas ni documentos. Le quitamos los datos de ubicación.')}
-    <div data-vista hidden><img alt="Vista previa de tu foto" class="max-h-72 max-w-full rounded-control" /><button type="button" data-quitar class="boton mt-3 mb-5 min-h-11">Quitar la foto</button>
-      ${campo('reportar', 'alt', '¿Qué se ve en la foto? (opcional)', escribir(MAX.alt, false), 'Ayuda a quien no puede ver la imagen.')}</div>`, 'Guardar el reporte')}
+    ${campo('reportar', 'lugar', 'Barrio o dirección del problema', escribir(MAX.lugar), 'No pongas la dirección de tu casa. Sirve algo cercano, como un parque.', ANCHO)}
+    ${campo('reportar', 'descripcion', 'Cuéntalo con tus palabras', explicar(MAX.descripcion), 'Por ejemplo: desde cuándo pasa y a quién afecta.', ANCHO)}
+    ${campo('reportar', 'foto', 'Foto (opcional)', (a) => `<input ${a} type="file" accept="image/*" class="block min-h-11 w-full min-w-0 text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-control file:border file:border-solid file:border-linea-2 file:bg-relleno file:px-4 file:font-medium file:text-tinta-2" />`, 'Que no se vean caras, placas ni documentos. Le quitamos los datos de ubicación.', ANCHO)}
+    <div data-vista hidden class="${ANCHO}"><img alt="Vista previa de tu foto" class="max-h-72 max-w-full rounded-control" /><button type="button" data-quitar class="boton mt-3 mb-5 min-h-11">Quitar la foto</button>
+      ${campo('reportar', 'alt', '¿Qué se ve en la foto? (opcional)', escribir(MAX.alt, false), 'Ayuda a quien no puede ver la imagen.')}</div>`, 'Guardar el reporte', '<p class="text-lg font-semibold text-tinta">Si hay peligro ahora mismo, llama al 123.</p>')}
   ${formulario('proponer', 'Cuenta tu idea y qué cambiaría.', 'Propuestas', `
-    ${campo('proponer', 'titulo', 'Tu propuesta, en una frase', escribir(MAX.titulo))}
-    ${campo('proponer', 'cambio', '¿Qué cambiaría?', explicar(MAX.cambio))}
+    ${campo('proponer', 'titulo', 'Tu propuesta, en una frase', escribir(MAX.titulo), '', ANCHO)}
+    ${campo('proponer', 'cambio', '¿Qué cambiaría?', explicar(MAX.cambio), '', ANCHO)}
     ${campo('proponer', 'tema', 'Tema', elegir(opciones('Elige un tema', Object.entries(TEMAS))))}
     ${campo('proponer', 'municipio', '¿Para qué lugar es?', elegir(opciones('Elige un lugar', [['pais', 'Todo el país'], ...LUGARES, OTRO])))}`, 'Guardar la propuesta')}`;
 
@@ -117,7 +119,7 @@ function cambiarGuardado(cambio: (g: Guardado) => void): boolean {
 
 export function crear(_ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   el.innerHTML = plantilla();
   const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s)!;
   const municipio = q<HTMLSelectElement>('[data-filtro=municipio]'), tipo = q<HTMLSelectElement>('[data-filtro=tipo]');
@@ -133,7 +135,7 @@ export function crear(_ir: Ir): Seccion {
     const rs = [...g.reportes, ...reportes].filter((r) => (!municipio.value || r.municipio === municipio.value) && (!tipo.value || r.tipo === tipo.value)).sort((a, b) => b.fecha.localeCompare(a.fecha));
     q('[data-cuenta]').textContent = rs.length ? `${rs.length} ${rs.length === 1 ? 'reporte' : 'reportes, del más nuevo al más antiguo'}` : 'Ningún reporte';
     q('[data-lista=reportes]').innerHTML = rs.length ? rs.map((r) => fichaReporte(r, sumado(r.id))).join('')
-      : '<li class="tarjeta p-5 md:col-span-2"><p class="text-base text-tinta">No hay reportes así. Puedes verlos todos o escribir el primero.</p><button type="button" data-limpiar class="boton mt-4 min-h-11">Ver todos los reportes</button></li>';
+      : '<li class="tarjeta col-span-full p-5"><p class="text-base text-tinta">No hay reportes así. Puedes verlos todos o escribir el primero.</p><button type="button" data-limpiar class="boton mt-4 min-h-11">Ver todos los reportes</button></li>';
     const apoyos = (p: Propuesta) => p.apoyos + Number(sumado(p.id));
     const ps = [...g.propuestas, ...propuestas].sort((a, b) => (orden === 'apoyos' && apoyos(b) - apoyos(a)) || b.fecha.localeCompare(a.fecha));
     q('[data-cuenta-propuestas]').textContent = `${ps.length} propuestas, ${orden === 'apoyos' ? 'de la más apoyada a la menos apoyada' : 'de la más nueva a la más antigua'}`;

@@ -21,22 +21,24 @@ const FLECHA = '<svg viewBox="0 0 16 16" class="size-4 shrink-0 text-tinta-3" fi
 const marco = (a: Aspecto, clase: string) => `<span class="retrato overflow-hidden ${clase}">${dibujarRetrato(a)}</span>`;
 const retrato = (c: Cargo, clase: string) => marco(personas[c.id]!.aspecto, clase);
 
-const tarjetaGrupo = (g: Grupo) => `<li class="grid"><button type="button" data-grupo="${g.id}" class="ficha flex flex-col p-5 text-left sm:min-h-104">
-  ${dibujo(g.id, 'size-12 text-tinta')}
-  <span class="mt-6 text-2xl leading-tight font-semibold tracking-tight text-tinta">${g.hace}</span>
-  <span class="mt-1 text-tinta-3">${g.nombre}</span>
-  <span class="mt-4 text-base text-tinta-2">${g.resumen}</span>
-  <span class="mt-3 mb-6 text-base text-tinta-3">${g.ejemplo}</span>
-  <span class="mt-auto flex items-center gap-1 text-base font-medium text-tinta">Entrar ${FLECHA}</span></button></li>`;
+// En el computador las cinco llenan la pantalla; el último hueco queda para el botón del chat.
+const tarjetaGrupo = (g: Grupo) => `<li class="grid min-w-0 sm:last:col-span-2 lg:col-span-2 lg:nth-[n+4]:col-span-3 xl:col-span-1!"><button type="button" data-grupo="${g.id}" class="ficha flex min-w-0 flex-col p-5 text-left xl:max-2xl:p-4 2xl:p-6">
+  <span class="flex items-start justify-between gap-3">${dibujo(g.id, 'size-12 text-tinta 2xl:size-14')}${FLECHA}</span>
+  <span class="mt-5 text-2xl leading-tight font-semibold tracking-tight text-tinta 2xl:text-3xl">${g.hace}</span>
+  <span class="mt-1 text-base text-tinta-3">${g.nombre}</span>
+  <span class="mt-4 text-base text-tinta-2 2xl:text-lg">${g.resumen}</span>
+  <span class="mt-2 text-base text-tinta-3 2xl:text-lg">${g.ejemplo}</span>
+  <span class="mt-auto block pt-6 max-sm:hidden xl:min-h-[19.5rem]"><span class="block border-t border-linea pt-4 text-tinta-3">Quiénes están aquí</span>
+    ${cargos.filter((c) => c.grupo === g.id).map((c) => `<span class="mt-2.5 flex items-center gap-3 xl:max-2xl:gap-2">${retrato(c, 'size-9 xl:max-2xl:size-7')}<span class="min-w-0 flex-1 text-base leading-tight wrap-break-word text-tinta-2 xl:max-2xl:text-sm">${c.oficina}</span></span>`).join('')}</span></button></li>`;
 
 // La entrada son solo las tarjetas: todo lo demás está dentro de cada una.
 const inicio = () => `
-  <h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">Ramas del poder</h2>
-  <ul class="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">${grupos.map(tarjetaGrupo).join('')}</ul>`;
+  <h2 tabindex="-1" class="sr-only">Ramas del poder</h2>
+  <ul class="-mb-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:min-h-[calc(100dvh-8.25rem)] lg:grid-cols-6 xl:grid-cols-5">${grupos.map(tarjetaGrupo).join('')}</ul>`;
 
 const recorridoLey = () => `
-  <h3 class="mt-10 text-xl font-semibold">Así se hace una ley</h3>
-  <ol class="tarjeta mt-4 divide-y divide-linea px-5">
+  <h3 class="mt-6 text-lg font-semibold">Así se hace una ley</h3>
+  <ol class="tarjeta mt-3 grid grid-cols-[minmax(0,1fr)] gap-x-8 px-5 py-1 lg:grid-cols-2 2xl:grid-cols-3">
     ${historia.map((p, i) => `<li class="flex items-center gap-4 py-4"><span class="retrato size-9">${i + 1}</span>
       <span class="text-base"><strong class="font-semibold text-tinta">${p.quien}</strong> ${p.hace}</span></li>`).join('')}
   </ol>`;
@@ -44,22 +46,22 @@ const recorridoLey = () => `
 function acudir(g: Grupo) {
   const suyas = ayudas.filter((a) => porId.get(a.cargo)!.grupo === g.id);
   return suyas.length ? `
-  <h3 class="mt-10 text-xl font-semibold">Acude aquí si…</h3>
-  <ul class="mt-4 grid gap-3 md:grid-cols-2">
+  <h3 class="mt-6 text-lg font-semibold">Acude aquí si…</h3>
+  <ul class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 2xl:grid-cols-3">
     ${suyas.map((a) => `<li><button type="button" data-cargo="${a.cargo}" class="ficha flex w-full items-center gap-4 p-4 text-left">
       <span class="min-w-0 flex-1"><span class="block text-base text-tinta-2">${a.pasa}</span><span class="block text-base font-semibold text-tinta">${porId.get(a.cargo)!.oficina}</span></span>${FLECHA}</button></li>`).join('')}
   </ul>` : '';
 }
 
-const camino = (pasos: string) => `<nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${pasos}</nav>`;
+const camino = (pasos: string) => `<nav aria-label="Volver" class="mb-4 flex flex-wrap gap-2">${pasos}</nav>`;
 const ATRAS = '<svg viewBox="0 0 16 16" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4 6 8l4 4" /></svg>';
 
 const pantallaGrupo = (g: Grupo) => `
   ${camino(`<button type="button" data-inicio class="boton min-h-11">${ATRAS}Volver a las ramas</button>`)}
-  <div class="flex items-start gap-4">${dibujo(g.id, 'size-10 shrink-0 text-tinta')}
-    <div><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${g.hace}</h2><p class="text-tinta-3">${g.nombre}</p></div><span class="etiqueta mt-1.5 whitespace-nowrap">Personas inventadas</span></div>
-  <p class="mt-4 max-w-prose text-base text-tinta-2">${g.resumen} Toca una persona para saber más.</p>
-  <ul class="mt-5 grid gap-3 md:grid-cols-2">
+  <h2 tabindex="-1" class="sr-only">${g.hace}</h2>
+  <div class="flex items-center gap-4">${dibujo(g.id, 'size-10 shrink-0 text-tinta max-sm:hidden')}
+    <p class="min-w-0 flex-1 text-base text-tinta-2"><strong class="block font-semibold text-tinta">${g.nombre}</strong>${g.resumen} Toca una persona para saber más.</p><span class="etiqueta self-start whitespace-nowrap">Personas inventadas</span></div>
+  <ul class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-3">
     ${cargos.filter((c) => c.grupo === g.id).map((c) => `<li class="grid"><button type="button" data-cargo="${c.id}" class="ficha flex items-center gap-4 p-4 text-left">
       ${retrato(c, 'size-18')}
       <span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.persona}</span>
@@ -101,7 +103,7 @@ function pantallaCargo(c: Cargo) {
   return `
     ${camino(`<button type="button" data-grupo="${g.id}" class="boton min-h-11">${ATRAS}Volver a «${g.hace}»</button>`)}
     <header class="tarjeta overflow-hidden">
-      <div class="portada h-24 sm:h-32"></div>
+      <div class="portada h-20 sm:h-28"></div>
       <div class="px-5 pb-5 sm:px-6">
         ${retrato(c, '-mt-14 size-28 ring-4 ring-panel sm:-mt-18 sm:size-36')}
         <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${c.persona}</h2><span class="etiqueta">Persona inventada</span></div>
@@ -110,18 +112,20 @@ function pantallaCargo(c: Cargo) {
       </div>
     </header>
 
-    <div class="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div class="grid gap-3">
+    <div class="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] 2xl:grid-cols-[repeat(3,minmax(0,1fr))]">
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         ${bloque('Quién es', `<p class="mt-2 text-base">${p.acerca}</p>`)}
         ${bloque('Dónde ha trabajado', `<ol class="mt-4">${puesto(c.cargo, c.oficina, `${p.desde} – hoy`)}${p.trayectoria.map((t) => puesto(t.puesto, t.lugar, `${t.desde} – ${t.hasta} · ${anios(t.hasta - t.desde)}`)).join('')}</ol>`)}
-        ${bloque('Procesos y condenas', antecedentes)}
         ${bloque('Qué estudió', `<ol class="mt-4">${p.estudios.map((e) => puesto(e.titulo, e.lugar, String(e.anio))).join('')}</ol>`)}
-        ${bloque('Quiénes estuvieron antes en este cargo', `<ol class="mt-4 divide-y divide-linea">${anterior(p.aspecto, c.persona, `${p.desde} – hoy`, 'Está en el cargo ahora')}${anteriores[c.id]!.map((x) => anterior(x.aspecto, x.nombre, `${x.desde} – ${x.hasta}`, x.salida, x.condena)).join('')}</ol>`)}
       </div>
-      <div class="grid gap-3">
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         ${bloque('Su trabajo hoy', `<p class="mt-2 text-base text-tinta">${c.trabajo}</p>
           <ul class="mt-3 list-disc space-y-1.5 pl-5 text-base marker:text-tinta-3">${c.tareas.map((t) => `<li>${t}</li>`).join('')}</ul>`)}
         ${bloque('¿Cómo llega al cargo?', `<p class="mt-2 text-base">${c.llega}</p><h3 class="mt-5 text-lg font-semibold">¿Cuánto tiempo dura?</h3><p class="mt-2 text-base">${c.dura}</p>`)}
+        ${bloque('Procesos y condenas', antecedentes)}
+      </div>
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 items-start md:col-span-2 md:grid-cols-[repeat(2,minmax(0,1fr))] 2xl:col-span-1 2xl:grid-cols-[minmax(0,1fr)]">
+        ${bloque('Quiénes estuvieron antes en este cargo', `<ol class="mt-4 divide-y divide-linea">${anterior(p.aspecto, c.persona, `${p.desde} – hoy`, 'Está en el cargo ahora')}${anteriores[c.id]!.map((x) => anterior(x.aspecto, x.nombre, `${x.desde} – ${x.hasta}`, x.salida, x.condena)).join('')}</ol>`)}
         ${lista('¿Quién vigila su trabajo?', a('vigila').map(entra))}
         ${lista('¿A quién vigila?', de('vigila').map(sale))}
         ${lista('¿A quién ayuda a elegir?', de('elige').map(sale))}
@@ -132,7 +136,7 @@ function pantallaCargo(c: Cargo) {
 
 export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => void; reiniciar: () => void } {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-6xl';
+  el.className = 'entra';
   function ver(donde: { grupo?: string; cargo?: string }) {
     const c = donde.cargo ? porId.get(donde.cargo)! : undefined;
     const g = grupos.find((x) => x.id === (c?.grupo ?? donde.grupo));

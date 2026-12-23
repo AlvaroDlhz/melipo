@@ -48,14 +48,17 @@ const INTROS: Record<Parte, string> = {
 
 const persona = (c: { aspecto: Aspecto; nombre: string }, etiqueta: string, lineas: string) => `<header class="tarjeta flex flex-wrap items-center gap-5 p-5">${retrato(c.aspecto, 'size-24')}
   <div class="min-w-0 flex-1 basis-52"><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${c.nombre}</h2>${lineas}<p class="mt-2"><span class="etiqueta">${etiqueta}</span></p></div></header>`;
-const DOS = 'mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]';
+const TRES = 'grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-2 xl:grid-cols-3';
+// Con sitio para dos columnas, la tercera pasa debajo y ocupa todo el ancho.
+const TERCERA = 'grid min-w-0 gap-3 md:max-xl:col-span-2 md:max-xl:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]';
 
 const pantallaCandidato = (c: Candidatura) => `
-  ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">Quiere llegar a la ${deEleccion(c).nombre}</p><p class="mt-1 text-base text-tinta-3">${c.partido} · ${c.edad} años</p>`)}
-  <div class="${DOS}"><div class="grid gap-3">
+  <div class="${TRES}"><div class="grid min-w-0 gap-3">
+    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">Quiere llegar a la ${deEleccion(c).nombre}</p><p class="mt-1 text-base text-tinta-3">${c.partido} · ${c.edad} años</p>`)}
     ${bloque('Quién es', `<p class="mt-2 text-base">${c.acerca}</p>`)}
+  </div>
     ${bloque('Tres cosas que propone', `<ol class="mt-3 divide-y divide-linea">${c.propuestas.map((p, i) => `<li class="flex items-center gap-4 py-3 last:pb-0"><span class="retrato size-9">${i + 1}</span><span class="min-w-0 text-base">${p}</span></li>`).join('')}</ol>`)}
-  </div><div class="grid gap-3">
+  <div class="${TERCERA}">
     ${bloque('Su experiencia', `<ol class="mt-4">${c.experiencia.map((e) => `<li class="paso"><p class="text-base leading-snug font-semibold text-tinta">${e.puesto}</p><p class="text-tinta-3 tabular-nums">${e.desde} – ${e.hasta === 2026 ? 'hoy' : e.hasta}</p></li>`).join('')}</ol>`)}
     ${bloque('Quién paga su campaña', `<p class="mt-2 text-base">Ha recibido ${dinero(recibido(c))}, en este ejemplo.</p><button type="button" data-ver="pago" data-id="${c.id}" class="boton mt-4 min-h-11">Ver quién lo puso ${FLECHA}</button>`)}
   </div></div>`;
@@ -64,34 +67,34 @@ function pantallaPago(c: Candidatura) {
   const d = desglose(c), total = recibido(c), tope = deEleccion(c).tope, { empresas, cuantas } = c.aportes;
   const notas: Partial<Record<Origen, string>> = { personas: `Aportaron ${numero(cuantas)} personas`, empresas: empresas.length ? empresas.map(([n, v]) => `${n}: ${dinero(v)}`).join(' · ') : 'Ninguna empresa aportó' };
   return `${cabecera(`Quién paga la campaña de ${c.nombre}`, `${deEleccion(c).nombre} · ${c.partido}`)}
-  <div class="${DOS} mt-5">
+  <div class="${TRES} mt-4">
     ${bloque('De dónde viene el dinero', `<ul class="mt-4 divide-y divide-linea">${(Object.keys(ORIGENES) as Origen[]).map((o) => medida(ORIGENES[o].nombre, dinero(d[o]), (d[o] / total) * 100, notas[o] ?? ORIGENES[o].que)).join('')}</ul>
       <p class="mt-4 flex flex-wrap justify-between gap-x-3 border-t border-linea-2 pt-4 text-lg font-semibold text-tinta"><span>Total recibido</span><span class="tabular-nums">${dinero(total)}</span></p>`)}
-    <div class="grid gap-3">${bloque('¿Está dentro del tope?', `<p class="mt-2 mb-3 text-base">Sí. Lleva el ${delTope(c)} % de ${dinero(tope)}.</p>${barra(delTope(c))}<p class="mt-3 text-tinta-3">Es un tope inventado, solo como referencia. El real lo fija el Consejo Nacional Electoral.</p>`)}
+    <div class="grid min-w-0 gap-3 xl:contents">${bloque('¿Está dentro del tope?', `<p class="mt-2 mb-3 text-base">Sí. Lleva el ${delTope(c)} % de ${dinero(tope)}.</p>${barra(delTope(c))}<p class="mt-3 text-tinta-3">Es un tope inventado, solo como referencia. El real lo fija el Consejo Nacional Electoral.</p>`)}
     ${bloque('¿Quién revisa estas cuentas?', '<p class="mt-2 text-base">El Consejo Nacional Electoral. Recibir un aporte no significa hacer algo malo.</p><button type="button" data-cargo="cne" class="boton mt-4 min-h-11">Conocer esa oficina</button>')}</div>
   </div>`;
 }
 
 const pantallaLey = (l: Ley) => `${cabecera(l.nombre, l.frase)}
-  <div class="${DOS} mt-5"><div class="grid gap-3">
+  <div class="${TRES} mt-4"><div class="grid min-w-0 gap-3 xl:contents">
     ${bloque('Qué cambiaría', `<p class="mt-2 text-base">${l.cambia}</p>`)}
     ${bloque('Resultado', `<p class="mt-3">${resultado(l)} <span class="text-tinta-3">${l.fecha}</span></p><ul class="mt-4 divide-y divide-linea">${([['A favor', l.favor], ['En contra', l.contra], ['Faltaron', l.ausentes]] as const).map(([n, v]) => medida(n, `${v} de ${CONGRESISTAS}`, (v / CONGRESISTAS) * 100)).join('')}</ul>`)}
   </div>${bloque('Cómo votó cada persona', `<p class="mt-1 text-tinta-3">Ocho de las ${CONGRESISTAS}, en orden alfabético.</p><ul class="mt-2 -mx-3">${congresistas.map((c) => boton('congresista', c.id, `<span class="min-w-0 flex-1 text-base text-tinta">${c.nombre}</span>${voto(c.votos[leyes.indexOf(l)]!)}`, 'fila min-h-12 px-3 py-2')).join('')}</ul>`)}</div>`;
 
 const pantallaCongresista = (c: Congresista) => `
-  ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">${c.cargo}</p><p class="mt-1 text-base text-tinta-3">${c.partido}</p>`)}
-  <div class="${DOS}">
+  <div class="${TRES}">
+    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">${c.cargo}</p><p class="mt-1 text-base text-tinta-3">${c.partido}</p>`)}
     ${bloque('Cómo votó', `<ul class="mt-2 -mx-3">${leyes.map((l, i) => boton('ley', l.id, `<span class="min-w-0 flex-1 text-base text-tinta">${l.nombre}</span>${voto(c.votos[i]!)}`, 'fila min-h-12 px-3 py-2')).join('')}</ul>`)}
-    <div class="grid gap-3">${bloque('Cuántas veces faltó', `<p class="mt-2 text-base">${vecesFalto(c)}.</p>${faltas(c) ? '<p class="mt-2 text-tinta-3">A veces hay un motivo, como una enfermedad o un permiso. Aquí no aparece.</p>' : ''}`)}
+    <div class="${TERCERA}">${bloque('Cuántas veces faltó', `<p class="mt-2 text-base">${vecesFalto(c)}.</p>${faltas(c) ? '<p class="mt-2 text-tinta-3">A veces hay un motivo, como una enfermedad o un permiso. Aquí no aparece.</p>' : ''}`)}
     ${c.perfil ? bloque('Conoce más', `<button type="button" data-cargo="${c.perfil}" class="boton mt-3 min-h-11">Ver su perfil ${FLECHA}</button>`) : ''}</div>
   </div>`;
 
 const opciones = (nombre: string, lista: [string, string][], elegida: string) =>
-  `<div role="group" aria-label="${nombre}" class="mt-4 flex flex-wrap gap-2">${lista.map(([id, t]) => `<button type="button" data-opcion="${id}" aria-pressed="${id === elegida}" class="boton min-h-11">${t}</button>`).join('')}</div>`;
+  `<div role="group" aria-label="${nombre}" class="mt-3 flex flex-wrap gap-2">${lista.map(([id, t]) => `<button type="button" data-opcion="${id}" aria-pressed="${id === elegida}" class="boton min-h-11">${t}</button>`).join('')}</div>`;
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   let parte: Parte = 'candidatos', lugar = 'todos', modo = 'ley';
   // Por dónde se ha pasado: «Volver» lleva siempre a la pantalla anterior.
   let camino: Pantalla[] = [INICIO];
@@ -118,12 +121,12 @@ export function crear(ir: Ir): Seccion {
   function pintar(desde?: 1 | -1) {
     const ahora = camino.at(-1)!, antes = camino.at(-2);
     if (antes) {
-      el.innerHTML = `<nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2"><button type="button" data-volver="1" class="boton min-h-11 max-w-full shrink text-left whitespace-normal">${ATRAS}Volver a «${nombre(antes)}»</button>${camino.length > 2 ? '<button type="button" data-volver="todo" class="boton min-h-11">Volver al inicio</button>' : ''}</nav>${contenido(ahora)}`;
+      el.innerHTML = `<nav aria-label="Volver" class="mb-4 flex flex-wrap gap-2"><button type="button" data-volver="1" class="boton min-h-11 max-w-full shrink text-left whitespace-normal">${ATRAS}Volver a «${nombre(antes)}»</button>${camino.length > 2 ? '<button type="button" data-volver="todo" class="boton min-h-11">Volver al inicio</button>' : ''}</nav>${contenido(ahora)}`;
     } else {
       el.innerHTML = `${cabecera('Antes de votar, mira esto', 'Conoce a quienes se presentan, quién les da dinero y qué ha votado el Congreso. Melipo no te dice por quién votar.')}
-        <div role="group" aria-label="Qué quieres ver" class="mt-5 grid gap-2 sm:grid-cols-3">${(Object.keys(PARTES) as Parte[]).map((p) => `<button type="button" data-parte="${p}" class="boton min-h-12 min-w-0 text-base whitespace-normal">${PARTES[p]}</button>`).join('')}</div>
-        <div data-cuerpo class="mt-6"><p data-intro class="max-w-prose text-base text-tinta-2"></p><div data-opciones></div>
-        <p data-cuenta aria-live="polite" class="mt-5 text-tinta-3"></p><ul data-lista class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2"></ul></div>`;
+        <div role="group" aria-label="Qué quieres ver" class="mt-4 grid gap-2 sm:flex sm:flex-wrap">${(Object.keys(PARTES) as Parte[]).map((p) => `<button type="button" data-parte="${p}" class="boton min-h-11 min-w-0 text-base whitespace-normal">${PARTES[p]}</button>`).join('')}</div>
+        <div data-cuerpo class="mt-4"><p data-intro class="max-w-[110ch] text-base text-tinta-2"></p><div data-opciones></div>
+        <p data-cuenta aria-live="polite" class="mt-4 text-tinta-3"></p><ul data-lista class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3"></ul></div>`;
       pintarParte();
     }
     ruta('elecciones', camino.slice(1).map((p, i) => ({ texto: nombre(p), abrir: () => { camino = camino.slice(0, i + 2); pintar(-1); } })));

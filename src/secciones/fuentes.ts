@@ -29,9 +29,9 @@ const tarjeta = (f: Fuente) => `<li class="tarjeta flex min-w-0 flex-col p-5">
     <button type="button" data-ir="${fuentes.indexOf(f)}" class="boton min-h-11">Ver en Melipo<span class="sr-only">: ${f.nombre}</span></button>
   </div></li>`;
 
-const grupo = (tipo: Fuente['tipo'], lista: Fuente[]) => lista.length ? `<section class="mt-8"><h3 class="text-xl font-semibold">${tipo === 'oficial' ? 'Datos oficiales' : 'Datos de ejemplo'}</h3>
-  ${tipo === 'oficial' ? '<p class="mt-1 max-w-prose text-base">Con los nueve temas, Melipo calcula el puntaje de cada departamento. Ese puntaje es una cuenta nuestra, no un dato oficial.</p>' : ''}
-  <ul class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">${lista.map(tarjeta).join('')}</ul></section>` : '';
+const grupo = (tipo: Fuente['tipo'], lista: Fuente[]) => lista.length ? `<section class="mt-6"><h3 class="text-lg font-semibold">${tipo === 'oficial' ? 'Datos oficiales' : 'Datos de ejemplo'}</h3>
+  ${tipo === 'oficial' ? '<p class="mt-1 max-w-[110ch] text-base">Con los nueve temas, Melipo calcula el puntaje de cada departamento. Ese puntaje es una cuenta nuestra, no un dato oficial.</p>' : ''}
+  <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-3">${lista.map(tarjeta).join('')}</ul></section>` : '';
 
 const filtrar = (filtro: Filtro, texto: string) => {
   const palabras = limpiar(texto).trim().split(' ');
@@ -43,16 +43,18 @@ const filtrar = (filtro: Filtro, texto: string) => {
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   let filtro: Filtro = 'todo';
   el.innerHTML = `${cabecera('¿De dónde salen los datos?', 'En Melipo hay datos oficiales y datos inventados de ejemplo. Aquí puedes ver cuál es cuál.', false)}
-    <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-      ${(['oficial', 'ejemplo'] as const).map((t) => `<section class="tarjeta p-5"><h3>${sello(t)}</h3><p class="mt-2 text-base">${SIGNIFICA[t].texto}</p></section>`).join('')}
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+      ${(['oficial', 'ejemplo'] as const).map((t) => `<section class="tarjeta flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"><h3>${sello(t)}</h3><p class="min-w-0 flex-1 basis-60 text-base">${SIGNIFICA[t].texto}</p></section>`).join('')}
     </div>
-    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Qué datos ver">${FILTROS.map(([id, n]) => `<button type="button" data-filtro="${id}" class="boton min-h-11 text-base">${n}</button>`).join('')}</div>
-    <label for="fuentes-buscar" class="mt-5 mb-1.5 block text-base font-medium text-tinta">Buscar un dato</label>
-    <div class="max-w-md"><input id="fuentes-buscar" type="search" autocomplete="off" placeholder="Por ejemplo: agua" class="${CAMPO}" /></div>
-    <p data-cuantos class="mt-3 text-base" aria-live="polite"></p>
+    <div class="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div class="min-w-0 flex-1 basis-64 sm:max-w-md"><label for="fuentes-buscar" class="mb-1.5 block text-base font-medium text-tinta">Buscar un dato</label>
+        <input id="fuentes-buscar" type="search" autocomplete="off" placeholder="Por ejemplo: agua" class="${CAMPO}" /></div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Qué datos ver">${FILTROS.map(([id, n]) => `<button type="button" data-filtro="${id}" class="boton min-h-11 text-base">${n}</button>`).join('')}</div>
+      <p data-cuantos class="flex min-h-11 items-center text-base sm:ml-auto" aria-live="polite"></p>
+    </div>
     <div data-lista></div>`;
   const campo = el.querySelector('input')!;
   const lista = el.querySelector<HTMLElement>('[data-lista]')!;

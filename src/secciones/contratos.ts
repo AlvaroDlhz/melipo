@@ -10,7 +10,8 @@ const MODOS: Record<Modo, { simple: string; oficial: string; explica: string }> 
   directo: { simple: 'A dedo', oficial: 'contratación directa', explica: 'La entidad escoge la empresa sin concurso. La ley lo permite en algunos casos, como una urgencia.' },
 };
 const AVISO = 'Una alerta es una razón para mirar mejor. No es una prueba de delito.';
-const POR_PAGINA = 8;
+const POR_PAGINA = 18; // llena las filas con 1, 2 o 3 columnas
+const FICHAS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3';
 
 const lugar = (c: Contrato) => municipios.find((m) => m.id === c.municipio)?.nombre ?? 'Varios lugares del país';
 const cuenta = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`;
@@ -25,39 +26,42 @@ const tarjeta = (c: Contrato) => {
       <span class="block text-tinta-3">Lo recibe ${empresas[c.empresa]}</span>
       ${n ? `<span class="estado mt-2" data-estado="abierto">${cuenta(n, 'alerta')}</span>` : ''}</span>${FLECHA}</button></li>`;
 };
-const cifra = (valor: string, texto: string) => `<div class="tarjeta p-4"><dt class="text-base text-tinta-2">${texto}</dt><dd class="mt-1 text-2xl leading-tight font-semibold text-tinta tabular-nums">${valor}</dd></div>`;
+const cifra = (valor: string, texto: string, clase = '') => `<div class="tarjeta min-w-0 p-4 ${clase}"><dt class="text-base text-tinta-2">${texto}</dt><dd class="mt-1 text-2xl leading-tight font-semibold text-tinta tabular-nums">${valor}</dd></div>`;
 const bloque = (titulo: string, contenido: string) => `<section class="tarjeta min-w-0 p-5"><h3 class="text-lg font-semibold">${titulo}</h3>${contenido}</section>`;
 
 function inicio() {
   const orden = porEmpresa().slice(0, 5);
   return `
     ${cabecera('¿Quién recibe los contratos públicos?', 'Cuando el Estado necesita una obra o una compra, le paga a una empresa. Aquí ves a quién, cuánto y cómo va.')}
-    <dl class="mt-5 grid gap-3 sm:grid-cols-3">
-      ${cifra(String(contratos.length), 'Contratos')}${cifra(dinero(suma(contratos)), 'Valen en total')}${cifra(`${conAlertas(contratos).length} de ${contratos.length}`, 'Tienen alertas')}
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-x-5 gap-y-6 xl:grid-cols-[20rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]">
+    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+    <dl class="grid gap-3 sm:grid-cols-3 xl:grid-cols-2">
+      ${cifra(dinero(suma(contratos)), 'Valen en total', 'xl:col-span-2')}${cifra(String(contratos.length), 'Contratos')}${cifra(`${conAlertas(contratos).length} de ${contratos.length}`, 'Tienen alertas')}
     </dl>
-    <details class="tarjeta mt-3">
+    <section class="tarjeta min-w-0 p-2 pt-5"><h3 class="px-3 text-lg font-semibold">Las empresas que más reciben</h3>
+    <p class="px-3 text-base text-tinta-3">Recibir mucho no es malo por sí solo. Toca una para ver sus contratos.</p>
+    <ul class="mt-2">${orden.map((e) => `<li><button type="button" data-empresa="${e.id}" class="fila flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left">
+      <span class="min-w-0 flex-1"><span class="flex flex-wrap justify-between gap-x-3 text-base"><span class="font-semibold text-tinta">${e.nombre}</span><span class="tabular-nums">${dinero(e.total)}</span></span>
+        <span class="my-1.5 block">${barra((e.total / orden[0]!.total) * 100)}</span><span class="text-tinta-3">${cuenta(e.suyos.length, 'contrato')}</span></span>${FLECHA}</button></li>`).join('')}</ul></section>
+    <details class="tarjeta">
       <summary class="flex min-h-12 items-center justify-between gap-3 px-5 py-3 text-base font-medium text-tinta">¿Qué es una alerta?
         <svg viewBox="0 0 16 16" class="flecha size-4 shrink-0 text-tinta-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></summary>
       <div class="px-5 pb-5 text-base"><p>${AVISO} Se calculan con estas cuatro reglas:</p>
         <ul class="mt-3 space-y-3">${REGLAS.map((r) => `<li><strong class="block font-semibold text-tinta">${r.nombre}</strong>${r.regla}</li>`).join('')}</ul></div>
     </details>
-
-    <h3 class="mt-10 text-xl font-semibold">Las empresas que más reciben</h3>
-    <p class="mt-1 text-base text-tinta-2">Recibir mucho no es malo por sí solo. Toca una para ver sus contratos.</p>
-    <ul class="tarjeta mt-4 p-2">${orden.map((e) => `<li><button type="button" data-empresa="${e.id}" class="fila flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left">
-      <span class="min-w-0 flex-1"><span class="flex flex-wrap justify-between gap-x-3 text-base"><span class="font-semibold text-tinta">${e.nombre}</span><span class="tabular-nums">${dinero(e.total)}</span></span>
-        <span class="my-1.5 block">${barra((e.total / orden[0]!.total) * 100)}</span><span class="text-tinta-3">${cuenta(e.suyos.length, 'contrato')}</span></span>${FLECHA}</button></li>`).join('')}</ul>
-
-    <h3 data-titulo-lista tabindex="-1" class="mt-10 scroll-mt-4 text-xl font-semibold outline-none"></h3>
-    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+    </div>
+    <div class="min-w-0">
+    <h3 data-titulo-lista tabindex="-1" class="scroll-mt-4 text-lg font-semibold outline-none"></h3>
+    <div class="mt-3 grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
       <label class="grid gap-1.5 text-base">Buscar<input type="search" data-texto class="${CAMPO}" placeholder="Escuela, agua, empresa…" autocomplete="off" /></label>
       <label class="grid gap-1.5 text-base">Lugar<select data-lugar class="${CAMPO}"><option value="">Todos</option><option value="pais">Varios lugares del país</option>
         ${municipios.map((m) => `<option value="${m.id}">${m.nombre}</option>`).join('')}</select></label>
       <button type="button" data-alertas aria-pressed="false" class="boton min-h-11">Solo con alertas</button>
     </div>
-    <p data-cuantos aria-live="polite" class="mt-4 text-base text-tinta-2"></p>
-    <ul data-lista class="mt-3 grid gap-3 md:grid-cols-2"></ul>
-    <div data-pie class="mt-4"></div>`;
+    <p data-cuantos aria-live="polite" class="mt-3 text-base text-tinta-2"></p>
+    <ul data-lista class="mt-3 ${FICHAS}"></ul>
+    <div data-pie class="mt-4"></div>
+    </div></div>`;
 }
 
 const medida = (texto: string, v: number) => `<div class="mt-4"><p class="mb-2 flex justify-between gap-3 text-base"><span>${texto}</span><strong class="font-semibold text-tinta tabular-nums">${v} %</strong></p>${barra(v)}</div>`;
@@ -67,17 +71,19 @@ function pantallaContrato(c: Contrato) {
   const dato = (t: string, v: string) => `<div class="py-3 first:pt-0 last:pb-0"><dt class="text-tinta-3">${t}</dt><dd class="text-base text-tinta">${v}</dd></div>`;
   return `
     ${cabecera(c.que, `${lugar(c)} · ${dinero(c.valor)}`)}
-    <div class="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-2">
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
       <div class="grid min-w-0 gap-3">
         ${bloque(a.length ? `Tiene ${cuenta(a.length, 'alerta')}` : 'No tiene alertas', a.length
           ? `<ul class="mt-3 divide-y divide-linea">${a.map((x) => `<li class="py-3 first:pt-0"><p class="text-base font-semibold text-tinta">${x.nombre}</p><p class="text-base">${x.porque}</p></li>`).join('')}</ul><p class="mt-2 text-base text-tinta-3">${AVISO}</p>`
           : '<p class="mt-2 text-base">Ninguna de las cuatro reglas de Melipo encontró algo raro. Eso no garantiza que todo esté bien.</p>')}
         ${bloque('¿Cómo va?', `${medida(c.tipo === 'obra' ? 'Obra hecha' : 'Entregado', c.avance)}${medida('Pagado', c.pagado)}`)}
-        ${bloque('¿Cómo se eligió la empresa?', `<p class="mt-2 text-base font-semibold text-tinta">${modo.simple} <span class="font-normal text-tinta-3">(${modo.oficial})</span></p>
-          <p class="mt-1 text-base">${modo.explica}</p><p class="mt-3 text-base text-tinta">${c.modo === 'directo' ? 'No compitió ninguna otra empresa.' : c.compitieron === 1 ? 'Solo se presentó 1 empresa.' : `Compitieron ${c.compitieron} empresas.`}</p>`)}
       </div>
       <div class="grid min-w-0 gap-3">
+        ${bloque('¿Cómo se eligió la empresa?', `<p class="mt-2 text-base font-semibold text-tinta">${modo.simple} <span class="font-normal text-tinta-3">(${modo.oficial})</span></p>
+          <p class="mt-1 text-base">${modo.explica}</p><p class="mt-3 text-base text-tinta">${c.modo === 'directo' ? 'No compitió ninguna otra empresa.' : c.compitieron === 1 ? 'Solo se presentó 1 empresa.' : `Compitieron ${c.compitieron} empresas.`}</p>`)}
         ${bloque('Los datos', `<dl class="mt-4 divide-y divide-linea">${dato('Quién paga', c.entidad)}${dato('Cuánto vale', dinero(c.valor))}${dato('Empezó', fecha(c.inicio))}${dato('Debe terminar', fecha(c.fin))}</dl>`)}
+      </div>
+      <div class="grid min-w-0 gap-3 md:max-xl:col-span-2 md:max-xl:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         <button type="button" data-empresa="${c.empresa}" class="ficha flex items-center gap-3 p-5 text-left"><span class="min-w-0 flex-1"><span class="block text-tinta-3">Quién recibe el contrato</span><span class="block text-lg font-semibold text-tinta">${empresas[c.empresa]}</span><span class="text-base text-tinta-2">Ver todos sus contratos</span></span>${FLECHA}</button>
         ${m ? `<button type="button" data-municipio="${m.id}" class="ficha flex items-center gap-3 p-5 text-left"><span class="min-w-0 flex-1 text-base font-semibold text-tinta">Conocer ${m.nombre}</span>${FLECHA}</button>` : ''}
         <button type="button" data-contraloria class="ficha flex items-center gap-3 p-5 text-left"><span class="min-w-0 flex-1"><span class="block text-lg font-semibold text-tinta">¿Viste algo raro?</span><span class="text-base text-tinta-2">La Contraloría vigila el dinero público. Conócela.</span></span>${FLECHA}</button>
@@ -89,15 +95,15 @@ function pantallaEmpresa(id: string) {
   const e = porEmpresa().find((x) => x.id === id)!, n = conAlertas(e.suyos).length;
   return `
     ${cabecera(e.nombre, `Empresa inventada. Tiene ${cuenta(e.suyos.length, 'contrato')} por ${dinero(e.total)}. ${n ? `${n} con alertas.` : 'Ninguno con alertas.'}`)}
-    <ul class="mt-5 grid gap-3 md:grid-cols-2">${[...e.suyos].sort((a, b) => b.valor - a.valor).map(tarjeta).join('')}</ul>
-    ${n ? `<p class="mt-5 text-base text-tinta-3">${AVISO}</p>` : ''}`;
+    <ul class="mt-4 ${FICHAS}">${[...e.suyos].sort((a, b) => b.valor - a.valor).map(tarjeta).join('')}</ul>
+    ${n ? `<p class="mt-4 text-base text-tinta-3">${AVISO}</p>` : ''}`;
 }
 
 type Pantalla = { tipo: 'inicio' | 'contrato' | 'empresa'; id: string };
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   const $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
   const filtro = { texto: '', lugar: '', alertas: false };
   let visibles = POR_PAGINA;
@@ -126,7 +132,7 @@ export function crear(ir: Ir): Seccion {
   }
   function pintar() {
     const { tipo, id } = pila.at(-1)!, antes = pila.at(-2);
-    const volver = antes && `<nav aria-label="Volver" class="mb-6"><button type="button" data-volver class="boton min-h-11 max-w-full">${ATRAS}<span class="truncate">Volver a ${antes.tipo === 'inicio' ? 'los contratos' : antes.tipo === 'empresa' ? empresas[antes.id] : 'el contrato'}</span></button></nav>`;
+    const volver = antes && `<nav aria-label="Volver" class="mb-4"><button type="button" data-volver class="boton min-h-11 max-w-full">${ATRAS}<span class="truncate">Volver a ${antes.tipo === 'inicio' ? 'los contratos' : antes.tipo === 'empresa' ? empresas[antes.id] : 'el contrato'}</span></button></nav>`;
     el.innerHTML = tipo === 'inicio' ? inicio() : volver + (tipo === 'contrato' ? pantallaContrato(contratos.find((c) => c.id === id)!) : pantallaEmpresa(id));
     if (tipo === 'inicio') campos();
     ruta('contratos', pila.slice(1).map((p, i) => ({

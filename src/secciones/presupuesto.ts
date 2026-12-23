@@ -22,41 +22,40 @@ const filaSector = (s: Sector) => {
 
 const inicio = (codigo: string) => `
   ${cabecera('¿En qué se gasta el dinero de todos?', 'El presupuesto es el dinero que el Estado puede gastar en un año. Sale sobre todo de los impuestos y de préstamos.')}
-  <section class="tarjeta mt-5 p-5 sm:p-6">
+  <div class="mt-3 grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <section class="tarjeta p-5">
     <h3 class="text-base text-tinta-2">Presupuesto de Colombia en ${ANIO}</h3>
     <p class="mt-1 text-4xl leading-tight font-semibold tracking-tight text-tinta">${dinero(total)}</p>
     <p class="mt-2 max-w-prose text-base">Un billón es un millón de millones. Repartido entre todos, serían unos ${porHabitante(total, poblacion)} por persona al año.</p>
-    <h3 class="mt-8 text-xl font-semibold">De cada $100, se van…</h3>
-    <ul class="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-5 gap-y-5 sm:grid-cols-3">
+    <h3 class="mt-5 text-lg font-semibold">De cada $100, se van…</h3>
+    <ul class="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-5 sm:grid-cols-3">
       ${sectores.map((s) => `<li class="flex min-w-0 flex-col"><span class="text-2xl font-semibold text-tinta tabular-nums">$${s.partes[3]}</span><span class="mb-2 text-base">${s.nombre}</span><span class="mt-auto">${barra(s.partes[3])}</span></li>`).join('')}
     </ul>
   </section>
+  <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
+    <section class="tarjeta p-5"><h3 class="text-lg font-semibold">¿Cuánto llega a tu departamento?</h3>
+      <p class="mt-2 max-w-prose text-base">De los ${dinero(total)}, unos ${dinero(repartido)} van directo a los departamentos. El resto paga cosas de todo el país, como la deuda, las pensiones o el Ejército.</p>
+      <label for="presupuesto-depto" class="mt-4 mb-1.5 block text-base font-medium text-tinta">Departamento</label>
+      <div class="max-w-md"><select id="presupuesto-depto" class="${CAMPO}"><option value="">Elige uno</option>
+        ${reparto.map((d) => `<option value="${d.codigo}"${d.codigo === codigo ? ' selected' : ''}>${d.nombre}</option>`).join('')}</select></div>
+      <p data-aviso class="sr-only" aria-live="polite"></p>
+      <div data-resultado class="mt-4 border-t border-linea pt-4">${pantallaDepto(codigo)}</div></section>
+    <section class="tarjeta p-5"><h3 class="text-lg font-semibold">¿A quién le compra el Estado?</h3>
+      <p class="mt-1 text-base">Mucho de este dinero se gasta con contratos. Puedes ver quién los ganó y por cuánto.</p>
+      <button type="button" data-contratos class="boton mt-4 min-h-11">Ver los contratos</button></section>
+  </div></div>
 
-  <h3 class="mt-10 text-xl font-semibold">Cuánto hay y cuánto se ha gastado</h3>
-  <p class="mt-2 max-w-prose text-base"><strong class="font-semibold text-tinta">Aprobado</strong> es lo que el Congreso autorizó gastar. <strong class="font-semibold text-tinta">Ya gastado</strong> es lo que de verdad se ha pagado hasta ${CORTE}: ${dinero(gastado)} en total, el ${parte(gastado, total)} %.</p>
-  <p class="mt-2 text-base">Toca un sector para ver más.</p>
-  <ul class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">${sectores.map(filaSector).join('')}</ul>
-
-  <section class="mt-10">
-    <h3 class="text-xl font-semibold">¿Cuánto llega a tu departamento?</h3>
-    <p class="mt-2 max-w-prose text-base">De los ${dinero(total)}, unos ${dinero(repartido)} van directo a los departamentos. El resto paga cosas de todo el país, como la deuda, las pensiones o el Ejército.</p>
-    <label for="presupuesto-depto" class="mt-4 mb-1.5 block text-base font-medium text-tinta">Departamento</label>
-    <div class="max-w-md"><select id="presupuesto-depto" class="${CAMPO}"><option value="">Elige uno</option>
-      ${reparto.map((d) => `<option value="${d.codigo}"${d.codigo === codigo ? ' selected' : ''}>${d.nombre}</option>`).join('')}</select></div>
-    <p data-aviso class="sr-only" aria-live="polite"></p>
-    <div data-resultado class="mt-3">${pantallaDepto(codigo)}</div>
-  </section>
-
-  <section class="tarjeta mt-10 p-5"><h3 class="text-lg font-semibold">¿A quién le compra el Estado?</h3>
-    <p class="mt-1 text-base">Mucho de este dinero se gasta con contratos. Puedes ver quién los ganó y por cuánto.</p>
-    <button type="button" data-contratos class="boton mt-4 min-h-11">Ver los contratos</button></section>`;
+  <h3 class="mt-8 text-lg font-semibold">Cuánto hay y cuánto se ha gastado</h3>
+  <p class="mt-1 max-w-prose text-base"><strong class="font-semibold text-tinta">Aprobado</strong> es lo que el Congreso autorizó gastar. <strong class="font-semibold text-tinta">Ya gastado</strong> es lo que de verdad se ha pagado hasta ${CORTE}: ${dinero(gastado)} en total, el ${parte(gastado, total)} %.</p>
+  <p class="mt-1 text-base">Toca un sector para ver más.</p>
+  <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-3">${sectores.map(filaSector).join('')}</ul>`;
 
 function pantallaDepto(codigo: string) {
   const d = reparto.find((x) => x.codigo === codigo);
-  if (!d) return '<p class="tarjeta p-5 text-base">Elige un departamento para ver cuánto recibe.</p>';
+  if (!d) return '<p class="text-base">Elige un departamento para ver cuánto recibe.</p>';
   const p = parte(d.gastado, d.recibe);
   const dato = (nombre: string, valor: string, nota: string) => `<div class="min-w-0"><dt class="text-base">${nombre}</dt><dd class="mt-1"><span class="block text-2xl leading-tight font-semibold text-tinta">${valor}</span><span class="mt-1 block text-tinta-3">${nota}</span></dd></div>`;
-  return `<section class="tarjeta p-5"><h3 tabindex="-1" class="text-xl font-semibold outline-none">${d.nombre} en ${ANIO}</h3>
+  return `<section><h3 tabindex="-1" class="text-lg font-semibold outline-none">${d.nombre} en ${ANIO}</h3>
     <dl class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${dato('Recibe', dinero(d.recibe), 'En todo el año')}
       ${dato('Por habitante', porHabitante(d.recibe, d.poblacion), `Son ${numero(d.poblacion)} personas. En el país, el promedio es ${PROMEDIO}`)}
@@ -70,10 +69,10 @@ function pantallaSector(s: Sector) {
   const a = actual(s);
   const bloque = (titulo: string, contenido: string) => `<section class="tarjeta p-5"><h3 class="text-lg font-semibold">${titulo}</h3>${contenido}</section>`;
   return `
-    <nav aria-label="Volver" class="mb-6"><button type="button" data-inicio class="boton min-h-11">${ATRAS}Volver a los sectores</button></nav>
+    <nav aria-label="Volver" class="mb-3"><button type="button" data-inicio class="boton min-h-11">${ATRAS}Volver a los sectores</button></nav>
     <div>${cabecera(s.nombre, s.resumen)}</div>
-    <p class="mt-4 max-w-prose text-base">En ${ANIO} se aprobaron <strong class="font-semibold text-tinta">${dinero(a.aprobado)}</strong>: $${s.partes[3]} de cada $100 del país. Hasta ${CORTE} se han gastado <strong class="font-semibold text-tinta">${dinero(a.gastado)}</strong>.</p>
-    <div class="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+    <p class="mt-2 max-w-prose text-base">En ${ANIO} se aprobaron <strong class="font-semibold text-tinta">${dinero(a.aprobado)}</strong>: $${s.partes[3]} de cada $100 del país. Hasta ${CORTE} se han gastado <strong class="font-semibold text-tinta">${dinero(a.gastado)}</strong>.</p>
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${bloque('¿En qué se usa?', `<p class="mt-1 text-base">De cada $100 de este sector:</p><ul class="mt-4 grid gap-4">${s.usos.map(([n, v]) => `<li><p class="mb-1.5 flex justify-between gap-4 text-base"><span>${n}</span><strong class="font-semibold text-tinta tabular-nums">$${v}</strong></p>${barra(v)}</li>`).join('')}</ul>`)}
       ${bloque('Aprobado y gastado, año por año', `<ol class="mt-4 grid gap-5">${historia(s).reverse().map((h) => {
         const p = parte(h.gastado, h.aprobado);
@@ -87,7 +86,7 @@ function pantallaSector(s: Sector) {
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl scroll-mt-16';
+  el.className = 'entra scroll-mt-16';
   let depto = '';
   function ver(s?: Sector) {
     el.innerHTML = s ? pantallaSector(s) : inicio(depto);

@@ -60,13 +60,13 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <main class="min-w-0">
     <nav aria-label="Dónde estás" class="sticky top-0 z-10 h-11 border-b border-linea bg-panel"><ol id="ruta" class="flex h-full overflow-x-auto px-2 sm:px-4 lg:px-6" style="scrollbar-width:none"></ol></nav>
     <div id="panorama"></div>
-    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>
-    ${SECCIONES.map((id) => `<div id="${id}" hidden class="mx-auto w-full px-4 pt-4 pb-24 sm:px-6 ${id === 'municipio' ? 'lg:px-4' : 'max-w-7xl lg:px-8 lg:pt-6'}"></div>`).join('')}
-    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6">
-    <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div id="poder" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>
+    ${SECCIONES.map((id) => `<div id="${id}" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>`).join('')}
+    <div id="departamentos" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
+    <div class="entra grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]">
       <section>
-        <h2 id="titulo" tabindex="-1" class="outline-none text-xl leading-tight font-semibold"></h2>
-        <p id="explicacion" class="mt-2 max-w-prose text-tinta-3"></p>
+        <h2 id="titulo" tabindex="-1" class="text-base leading-tight font-semibold outline-none"></h2>
+        <p id="explicacion" class="mt-1 text-tinta-3"></p>
         <div id="leyenda" class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-tinta-3">
           <span class="flex items-center gap-2">Peor <span class="flex gap-0.5">${COLORES.map((c) => `<span class="h-3 w-8 first:rounded-l-[3px] last:rounded-r-[3px]" style="background:${c}"></span>`).join('')}</span> Mejor</span>
           <span class="flex items-center gap-2"><span class="sin-dato h-3 w-8 rounded-[3px]"></span>Sin dato</span>
@@ -87,14 +87,14 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           <div data-lista class="p-4">
             <h2 class="text-base font-semibold">Todos los departamentos</h2>
             <p class="mt-1 text-tinta-3">Elige uno aquí o en el mapa para ver su detalle.</p>
-            <ol class="-mx-2 mt-3 lg:max-h-[60vh] lg:overflow-y-auto"></ol>
+            <ol class="-mx-2 mt-3 lg:max-2xl:max-h-[60vh] lg:max-2xl:overflow-y-auto 2xl:grid 2xl:grid-flow-col 2xl:grid-cols-2 2xl:grid-rows-[repeat(17,auto)] 2xl:gap-x-3"></ol>
           </div>
           <div data-detalle hidden class="p-4">
             <button type="button" data-volver class="boton">Ver todos los departamentos</button>
-            <h2 tabindex="-1" class="mt-4 text-2xl leading-tight font-semibold outline-none"></h2>
+            <h2 tabindex="-1" class="mt-4 text-xl leading-tight font-semibold outline-none"></h2>
             <p data-habitantes class="mt-1 text-tinta-3"></p>
             <p class="mt-4 flex items-baseline gap-3"><span data-puntaje class="text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-puesto class="text-tinta-3"></span></p>
-            <ul class="-mx-2 mt-4 space-y-1"></ul>
+            <ul class="-mx-2 mt-4 grid grid-cols-[minmax(0,1fr)] gap-1 2xl:grid-cols-2 2xl:gap-x-3"></ul>
           </div>
         </div>
       </aside>
@@ -102,7 +102,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 
     <footer class="mt-12 border-t border-linea pt-6 text-tinta-3">
       <h2 class="text-base font-semibold">De dónde salen los datos</h2>
-      <ul class="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         ${temas.map((t) => `<li><a class="enlace" href="${t.url}" target="_blank" rel="noreferrer">${t.indicador}</a><br />${t.fuente}, ${t.anio}</li>`).join('')}
       </ul>
       <p class="mt-4">Datos descargados el ${new Date(generado + 'T12:00').toLocaleDateString('es-CO', { dateStyle: 'long' })}. Los años cambian según el tema porque cada entidad publica a su ritmo.</p>

@@ -43,10 +43,10 @@ function mapa() {
 
 const lista = (dibujo: string) => `
   <div>${cabecera('¿Qué pasa con el dinero del petróleo y las minas?', QUE_SON)}</div>
-  <p class="mt-4 max-w-prose text-base text-tinta-2">Entre ${PERIODO}, estos ${regalias.length} municipios recibieron <strong class="font-semibold text-tinta">${dinero(total)}</strong>. Todavía quedan sin gastar <strong class="font-semibold text-tinta">${dinero(quedan)}</strong>.</p>
-  <div class="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <p class="mt-2 max-w-prose text-base text-tinta-2">Entre ${PERIODO}, estos ${regalias.length} municipios recibieron <strong class="font-semibold text-tinta">${dinero(total)}</strong>. Todavía quedan sin gastar <strong class="font-semibold text-tinta">${dinero(quedan)}</strong>.</p>
+  <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section class="tarjeta p-2 pt-5"><h3 class="px-3 text-lg font-semibold">Quién recibió más</h3><p class="px-3 text-base text-tinta-3">Toca un municipio para ver en qué se gastó.</p>
-      <ol class="mt-2">${regalias.map((x, i) => `<li><button type="button" data-ver="${x.id}" class="fila flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left">
+      <ol class="mt-2 gap-x-3 2xl:columns-2">${regalias.map((x, i) => `<li class="break-inside-avoid"><button type="button" data-ver="${x.id}" class="fila flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left">
         <span class="w-6 shrink-0 text-tinta-3 tabular-nums">${i + 1}</span>
         <span class="min-w-0 flex-1 space-y-1.5"><span class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="text-base font-semibold text-tinta">${municipioDe(x.id).nombre}</span><span class="text-base text-tinta tabular-nums">${dinero(x.total)}</span></span>
           ${barra((x.total / MAYOR) * 100)}<span class="block text-tinta-3">Sin gastar: ${dinero(x.sinGastar)}</span></span>${FLECHA}</button></li>`).join('')}</ol></section>
@@ -64,24 +64,25 @@ function detalle(x: Regalias) {
     <span class="flex flex-wrap items-baseline justify-between gap-x-3 text-base"><span class="text-tinta">${nombre}</span><span class="tabular-nums">${dinero(v)}${conParte ? ` <span class="text-tinta-3">(${de100(v, todo)} %)</span>` : ''}</span></span>${barra((v / todo) * 100)}</li>`).join('')}</ul>`;
   const enlace = (vista: string, texto: string) => `<button type="button" data-vista="${vista}" data-foco="${x.id}" class="ficha flex min-h-14 items-center justify-between gap-3 p-4 text-left text-base font-medium text-tinta">${texto}${FLECHA}</button>`;
   return `
-    <nav aria-label="Volver" class="mb-6"><button type="button" data-lista class="boton min-h-11">${ATRAS}Volver a la lista</button></nav>
+    <nav aria-label="Volver" class="mb-3"><button type="button" data-lista class="boton min-h-11">${ATRAS}Volver a la lista</button></nav>
     <div>${cabecera(`Regalías de ${m.nombre}`, `${m.departamento}. Entre ${PERIODO} recibió <strong class="font-semibold text-tinta">${dinero(x.total)}</strong>. De cada 100 pesos, ${de100(x.sinGastar, x.total)} siguen sin gastar.`)}</div>
-    <div class="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-2">
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${bloque('En qué se ha gastado', filas([...x.gastos.map((g): [string, number] => [g.en, g.valor]), ['Sin gastar todavía', x.sinGastar]], x.total))}
-      <div class="grid gap-3">
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         ${bloque('De dónde sale', filas(x.origen.map((o) => [o.de, o.valor]), x.total))}
         ${bloque('Cuánto llegó cada año', filas(x.porAnio.map((v, i) => [String(ANIOS[i]), v]), Math.max(...x.porAnio), false))}
       </div>
-    </div>
-    <section class="tarjeta mt-3 p-5"><h3 class="text-lg font-semibold">Algunas obras con esta plata</h3>
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 md:col-span-2 xl:col-span-1">
+    <section class="tarjeta p-5"><h3 class="text-lg font-semibold">Algunas obras con esta plata</h3>
       <ul class="mt-2 divide-y divide-linea">${x.proyectos.map((o) => `<li class="py-4 last:pb-0"><span class="estado" data-estado="${ASPECTO[o.estado]}">${o.estado}</span>
         <p class="mt-2 text-base leading-snug font-semibold text-tinta">${o.nombre}</p><p class="text-base text-tinta-2">${o.destino} · Cuesta ${dinero(o.valor)}</p><p class="text-tinta-3">${cuando(o)}</p></li>`).join('')}</ul></section>
-    <div class="mt-3 grid gap-3 md:grid-cols-2">${enlace('municipio', `Ver cómo está ${m.nombre}`)}${enlace('contratos', `Ver los contratos de ${m.nombre}`)}</div>`;
+        ${enlace('municipio', `Ver cómo está ${m.nombre}`)}${enlace('contratos', `Ver los contratos de ${m.nombre}`)}</div>
+    </div>`;
 }
 
 export function crear(ir: Ir): Seccion {
   const el = document.createElement('section');
-  el.className = 'entra mx-auto max-w-5xl';
+  el.className = 'entra';
   const dibujo = mapa();
   el.innerHTML = lista(dibujo);
   ruta('regalias', []);

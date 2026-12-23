@@ -34,8 +34,8 @@ export function dinero(millones: number): string {
 
 /** Título de la sección, con el aviso de que los datos son inventados. */
 export const cabecera = (titulo: string, intro: string, ejemplo = true) => `
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h2 tabindex="-1" class="text-2xl leading-tight font-semibold outline-none">${titulo}</h2>${ejemplo ? '<span class="etiqueta">Datos de ejemplo</span>' : ''}</div>
-  <p class="mt-2 max-w-prose text-base text-tinta-2">${intro}</p>`;
+  <h2 tabindex="-1" class="sr-only">${titulo}</h2>
+  <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2"><p class="min-w-0 max-w-[110ch] flex-1 basis-72 text-base text-tinta-2">${intro}</p>${ejemplo ? '<span class="etiqueta">Datos de ejemplo</span>' : ''}</div>`;
 
 /** Barra de 0 a 100. El dato siempre va también escrito al lado. */
 export const barra = (porcentaje: number) =>

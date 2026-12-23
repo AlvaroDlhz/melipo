@@ -41,41 +41,32 @@ export function crearPanorama(): HTMLElement {
   const el = document.createElement('section');
   el.innerHTML = `
     <div class="sticky top-11 z-5 overflow-x-auto border-b border-linea bg-panel [scrollbar-width:none]">
-      <div role="tablist" aria-label="Secciones del panorama" class="relative mx-auto flex h-13 w-max min-w-full max-w-7xl gap-1 px-1 sm:px-3 lg:px-5">
+      <div role="tablist" aria-label="Secciones del panorama" class="relative flex h-13 w-max min-w-full gap-1 px-1 sm:px-3 lg:px-2">
         ${PESTANAS.map((p, i) => `<button type="button" role="tab" id="pestana-${i}" aria-controls="seccion" class="pestana">${p.nombre}</button>`).join('')}
         <span data-marca class="marca-pestana"></span>
       </div>
     </div>
 
-    <div class="entra mx-auto w-full max-w-7xl px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pt-6">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <h2 tabindex="-1" class="text-xl leading-tight font-semibold outline-none">Panorama de Colombia</h2>
+    <div class="entra w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
+    <h2 tabindex="-1" class="sr-only">Panorama de Colombia</h2>
+    <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+      <p class="min-w-0 flex-1 basis-72 text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p>
       <span class="etiqueta">Datos de ejemplo</span>
     </div>
-    <p class="mt-2 max-w-prose text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p>
 
     <div id="seccion" role="tabpanel">
-    <div class="mt-5 flex flex-col gap-4 xl:flex-row">
-      <div data-tarjeta class="tarjeta min-w-0 flex-1 scroll-mt-28 p-4 sm:p-5">
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1fr)_28rem]">
+      <div data-tarjeta class="tarjeta flex min-w-0 scroll-mt-28 flex-col p-4 sm:p-5 xl:sticky xl:top-28 xl:h-[calc(100dvh-16rem)] xl:min-h-[26rem] xl:self-start">
         <h3 data-nombre class="text-tinta-3"></h3>
         <p class="mt-1 flex flex-wrap items-baseline gap-x-2"><span data-valor class="text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-unidad class="text-base text-tinta-2"></span></p>
         <p data-cambio class="mt-2 text-tinta-3"></p>
-        <div class="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-xs text-tinta-3 tabular-nums">
+        <div class="mt-6 grid flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(14rem,1fr)_auto] gap-x-3 text-xs text-tinta-3 tabular-nums">
           <div data-eje class="relative w-10"></div>
-          <div data-grafica class="relative h-56" role="img"></div>
+          <div data-grafica class="relative" role="img"></div>
           <div data-anios class="relative col-start-2 mt-2 h-4"></div>
         </div>
       </div>
-      <div data-sectores class="tarjeta p-4 sm:p-5 xl:w-88">
-        <h3 class="text-base font-semibold">De dónde sale el PIB</h3>
-        <ul class="mt-4 space-y-4">
-          ${sectores.map((s) => `<li><span class="flex justify-between gap-4"><span>${s.nombre}</span><span class="font-medium text-tinta tabular-nums">${s.valor} %</span></span>
-            <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-relleno-2"><span class="relleno-barra" style="width:${s.valor}%"></span></span></li>`).join('')}
-        </ul>
-      </div>
-    </div>
-
-    <div data-fichas class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+    <div data-fichas class="grid min-w-0 auto-rows-fr grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:max-xl:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${cifras.map((c) => `<button type="button" data-cifra="${c.id}" class="ficha flex flex-col p-3 text-left sm:p-4">
         <span class="text-tinta-3">${c.nombre}</span>
         <span class="mt-1 text-xl leading-tight font-semibold tracking-tight text-tinta tabular-nums">${c.prefijo}${numero(c.serie.at(-1)!, c.decimales)}${c.unidad === '%' ? ' %' : ''}</span>
@@ -84,6 +75,14 @@ export function crearPanorama(): HTMLElement {
         ${chispa(c)}
       </button>`).join('')}
     </div>
+    </div>
+      <div data-sectores class="tarjeta mt-3 p-4 sm:p-5">
+        <h3 class="text-base font-semibold">De dónde sale el PIB</h3>
+        <ul class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+          ${sectores.map((s) => `<li><span class="flex justify-between gap-4"><span>${s.nombre}</span><span class="font-medium text-tinta tabular-nums">${s.valor} %</span></span>
+            <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-relleno-2"><span class="relleno-barra" style="width:${s.valor}%"></span></span></li>`).join('')}
+        </ul>
+      </div>
     </div>
     </div>`;
 

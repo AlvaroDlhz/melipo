@@ -39,7 +39,7 @@ const opcion = (o: Opcion) => `<li><button type="button" data-lugar="${o.codigo}
   <span class="min-w-0 flex-1"><span class="block text-base leading-snug font-medium text-tinta">${seguro(o.nombre)}${o.marca ? ` <span class="etiqueta ml-1 whitespace-nowrap">${o.marca}</span>` : ''}</span>${o.nota ? `<span class="block text-tinta-3">${o.nota}</span>` : ''}</span>${FLECHA}</button></li>`;
 /** En dos columnas donde quepan: se lee de lado a lado. */
 const lista = (titulo: string, opciones: Opcion[], corta = false) => `<section class="tarjeta overflow-hidden"><h3 class="border-b border-linea px-5 py-4 text-lg font-semibold">${titulo}</h3>
-  <ul class="grid content-start overflow-y-auto p-2 @2xl:grid-cols-2 @2xl:gap-x-2 ${corta ? 'max-h-72' : 'max-h-[26rem] lg:max-h-[min(38rem,62vh)]'}">${opciones.map(opcion).join('')}</ul></section>`;
+  <ul class="grid content-start overflow-y-auto p-2 @2xl:grid-cols-2 @2xl:gap-x-2 @5xl:grid-cols-3 ${corta ? 'max-h-72' : 'max-h-[26rem] lg:max-h-[min(38rem,62vh)]'}">${opciones.map(opcion).join('')}</ul></section>`;
 const deMunicipio = (l: Lugar): Opcion => ({ codigo: l.codigo, nombre: l.nombre, nota: gente(l.poblacion), ...(l.capital ? { marca: 'Capital' } : l.tipo === 'Área no municipalizada' ? { marca: 'Sin alcaldía' } : {}) });
 /** La capital va primero y el resto en orden alfabético. */
 const ordenados = (ls: Lugar[]) => [...ls].sort((a, b) => Number(Boolean(b.capital)) - Number(Boolean(a.capital)) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -186,8 +186,8 @@ function detalle(m: Municipio) {
         }).join('')}</ul><p class="mt-4 text-tinta-3">Bien: 85 o más de cada 100. Regular: de 60 a 84. Mal: menos de 60.</p>`)}
       </div>
     </div>
-    <h3 class="mt-10 text-xl font-semibold">La plata y la gente de ${m.nombre}</h3><p class="mt-1 text-base text-tinta-3">Datos de ejemplo.</p>
-    <div class="mt-4 grid gap-3">
+    <h3 class="mt-5 text-lg font-semibold">La plata y la gente de ${m.nombre}</h3><p class="mt-1 text-base text-tinta-3">Datos de ejemplo.</p>
+    <div class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 @4xl:grid-cols-3">
       ${acceso('regalias', 'Regalías', `Recibió ${dinero(plata.total)} del petróleo y las minas entre ${ANIOS[0]} y ${ANIOS.at(-1)}. Quedan ${dinero(plata.sinGastar)} sin gastar.`)}
       ${acceso('contratos', 'Contratos', 'Mira a quién se le paga y para qué.')}
       ${acceso('participa', 'Reportes y propuestas', 'Cuenta qué está mal o propón una idea.')}
