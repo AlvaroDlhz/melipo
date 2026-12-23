@@ -1,7 +1,5 @@
 import type { Departamento, Tema, TemaId } from './tipos';
 
-export type Pesos = Record<TemaId, number>;
-
 /** Temas con dato que necesita un departamento para tener puntaje general. */
 export const MINIMO_TEMAS = 6;
 
@@ -36,22 +34,20 @@ export function normalizar(tema: Tema, departamentos: Departamento[]): Map<strin
   );
 }
 
-/** Promedio de los temas con dato, según la importancia que se le dé a cada uno. */
+/** Promedio de los temas con dato. Todos cuentan igual. */
 export function general(
   codigo: string,
   temas: Tema[],
   porTema: Map<TemaId, Map<string, number | null>>,
-  pesos: Pesos,
 ): number | null {
-  let total = 0, peso = 0, conDato = 0;
+  let total = 0, conDato = 0;
   for (const t of temas) {
     const n = porTema.get(t.id)?.get(codigo) ?? null;
     if (n === null) continue;
     conDato++;
-    total += n * pesos[t.id];
-    peso += pesos[t.id];
+    total += n;
   }
-  return conDato < MINIMO_TEMAS || peso === 0 ? null : total / peso;
+  return conDato < MINIMO_TEMAS ? null : total / conDato;
 }
 
 /** Puesto de cada departamento; los empates comparten puesto y los nulos no entran. */

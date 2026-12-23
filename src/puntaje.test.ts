@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import datos from './datos/colombia.json';
 import mapa from './datos/mapa.json';
-import { cuantil, general, normalizar, puestos, type Pesos } from './puntaje';
+import { cuantil, general, normalizar, puestos } from './puntaje';
 import type { Datos, TemaId } from './tipos';
 
 const { temas, departamentos } = datos as Datos;
-const iguales = Object.fromEntries(temas.map((t) => [t.id, 1])) as Pesos;
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
 
 test('cuantil interpola', () => {
@@ -30,15 +29,13 @@ describe('normalizar', () => {
 });
 
 describe('general', () => {
-  test('un solo tema con peso da el puntaje de ese tema', () => {
-    const solo = Object.fromEntries(temas.map((t) => [t.id, t.id === 'agua' ? 3 : 0])) as Pesos;
-    expect(general('05', temas, porTema, solo)).toBeCloseTo(porTema.get('agua')!.get('05')!);
+  test('es el promedio de los temas, todos por igual', () => {
+    const notas = temas.map((t) => porTema.get(t.id)!.get('05')!);
+    expect(general('05', temas, porTema)).toBeCloseTo(notas.reduce((a, b) => a + b) / temas.length);
   });
-  test('sin pesos o con pocos datos no hay puntaje', () => {
-    const cero = Object.fromEntries(temas.map((t) => [t.id, 0])) as Pesos;
-    expect(general('05', temas, porTema, cero)).toBeNull();
+  test('con pocos datos no hay puntaje', () => {
     const pocos = new Map<TemaId, Map<string, number | null>>([['agua', porTema.get('agua')!]]);
-    expect(general('05', temas, pocos, iguales)).toBeNull();
+    expect(general('05', temas, pocos)).toBeNull();
   });
 });
 
@@ -54,6 +51,6 @@ test('datos completos: 33 departamentos, todos en el mapa y con valores posibles
       const v = d.valores[id];
       if (v !== null) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(110); }
     }
-    expect(general(d.codigo, temas, porTema, iguales)).not.toBeNull();
+    expect(general(d.codigo, temas, porTema)).not.toBeNull();
   }
 });

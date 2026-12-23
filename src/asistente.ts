@@ -287,7 +287,7 @@ export function responder(pregunta: string, generales: Map<string, number | null
   }
 
   if (dice(q, 'puntaje', 'calcula', 'calculan') && !(mejor || peor))
-    return { texto: ['El puntaje va de 0 a 100 y compara a los departamentos entre sí en nueve temas.', '100 quiere decir que está entre los mejores del país, no que el problema esté resuelto. Tú puedes cambiar cuánto pesa cada tema.'], enlaces: [{ texto: 'Ver el puntaje general', ir: { vista: 'general' } }] };
+    return { texto: ['El puntaje va de 0 a 100 y compara a los departamentos entre sí en nueve temas.', '100 quiere decir que está entre los mejores del país, no que el problema esté resuelto. Todos los temas cuentan igual.'], enlaces: [{ texto: 'Ver el puntaje general', ir: { vista: 'general' } }] };
   if ((mejor || peor) && dice(q, 'departamento', 'departamentos', 'puntaje', 'colombia', 'region', 'vivir'))
     return ranking('el puntaje general', generales, (d) => `${Math.round(generales.get(d.codigo)!)} de 100`, !mejor, [], [{ texto: 'Ver el puntaje general', ir: { vista: 'general' } }]);
 

@@ -2,7 +2,7 @@ import { bandera, simbolos } from '../simbolos';
 import { limpiar, type Respuesta } from '../asistente';
 import crudo from '../datos/colombia.json';
 import { dibujarRetrato } from '../personas';
-import { general, normalizar, puestos, type Pesos } from '../puntaje';
+import { general, normalizar, puestos } from '../puntaje';
 import { ruta } from '../ruta';
 import type { Datos } from '../tipos';
 import { ATRAS, barra, cabecera, CAMPO, dice, dinero, FLECHA, numero, seguro, type EnChat, type Ir, type Seccion } from './base';
@@ -15,8 +15,7 @@ import { buscar, camino, codigoDe, conDatos, enDepartamento, existe, geografia, 
 
 const { temas, departamentos } = crudo as Datos;
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
-const pesos = Object.fromEntries(temas.map((t) => [t.id, 1])) as Pesos;
-const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]));
+const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema)]));
 const lugar = puestos(generales);
 
 /** Cómo va el departamento frente a los demás, con los datos oficiales: por tercios de la tabla. */

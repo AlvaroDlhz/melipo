@@ -9,7 +9,7 @@ import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento'
 import { crearPanorama } from './panorama';
 import { crearPoder } from './poder';
 import { cargos, grupos } from './poder.datos';
-import { general, normalizar, puestos, type Pesos } from './puntaje';
+import { general, normalizar, puestos } from './puntaje';
 import { escucharRuta, pasosDe, pintarRuta, type Paso } from './ruta';
 import type { Seccion } from './secciones/base';
 import { secciones, type SeccionId } from './secciones/indice';
@@ -24,8 +24,7 @@ const esPais = (v: Vista): v is (typeof PAIS)[number] => (PAIS as readonly strin
 
 const porCodigo = new Map(departamentos.map((d) => [d.codigo, d]));
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
-const pesos = Object.fromEntries(temas.map((t) => [t.id, 2])) as Pesos;
-const IMPORTANCIA = ['No cuenta', 'Poca', 'Normal', 'Mucha'];
+const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema)]));
 const COLORES = [1, 2, 3, 4, 5].map((n) => `var(--color-escala-${n})`);
 
 let vista: Vista = 'panorama';
@@ -40,7 +39,7 @@ const valor = (t: Tema, v: number | null) => {
 const temaActual = () => temas.find((t) => t.id === vista);
 const puntajes = () =>
   vista === 'general' || esPais(vista)
-    ? new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]))
+    ? generales
     : porTema.get(vista)!;
 
 // El corazón de GitHub Sponsors (Octicons, licencia MIT).
@@ -76,15 +75,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <div id="mapa" class="mt-4"></div>
       </section>
       <aside class="space-y-4">
-        <details id="prioridades" class="tarjeta">
-          <summary class="flex list-none items-center justify-between rounded-tarjeta px-4 py-3 text-base font-semibold text-tinta">¿Qué te importa más?
-            <svg class="flecha size-4 text-tinta-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></summary>
-          <div class="space-y-3 px-4 pb-4">
-            <p class="text-tinta-3">Cambia cuánto pesa cada tema y mira cómo se mueve el puntaje general.</p>
-            <div id="pesos" class="space-y-1"></div>
-            <button id="restablecer" type="button" class="boton">Dar el mismo peso a todo</button>
-          </div>
-        </details>
         <div id="panel" class="tarjeta relative overflow-clip">
           <div data-lista class="p-4">
             <h2 class="text-base font-semibold">Todos los departamentos</h2>
@@ -199,33 +189,6 @@ function seccion(id: SeccionId): Seccion {
   return s;
 }
 
-for (const t of temas) {
-  const fila = document.createElement('label');
-  fila.className = 'grid min-h-11 grid-cols-[7.5rem_minmax(0,1fr)_4.5rem] items-center gap-3';
-  fila.innerHTML = `<span>${t.nombre}</span><input type="range" class="w-full min-w-0" min="0" max="3" step="1" value="2" data-tema="${t.id}" aria-valuetext="Normal" /><output class="text-right text-tinta-3">Normal</output>`;
-  const rango = fila.querySelector('input')!;
-  rango.addEventListener('input', () => {
-    pesos[t.id] = rango.valueAsNumber;
-    escribirPeso(rango);
-    vista = 'general';
-    pintar();
-  });
-  $('pesos').append(fila);
-}
-function escribirPeso(rango: HTMLInputElement) {
-  const texto = IMPORTANCIA[rango.valueAsNumber]!;
-  rango.setAttribute('aria-valuetext', texto);
-  (rango.nextElementSibling as HTMLOutputElement).value = texto;
-}
-$('restablecer').addEventListener('click', () => {
-  for (const r of $('pesos').querySelectorAll('input')) {
-    r.value = '2';
-    pesos[r.dataset.tema as TemaId] = 2;
-    escribirPeso(r);
-  }
-  pintar();
-});
-
 const verLista = panel.querySelector<HTMLElement>('[data-lista]')!;
 const verDetalle = panel.querySelector<HTMLElement>('[data-detalle]')!;
 const ol = verLista.querySelector('ol')!;
@@ -301,7 +264,6 @@ function pintarLista(p: Map<string, number | null>) {
 
 function pintarDetalle(codigo: string) {
   const d = porCodigo.get(codigo)!;
-  const generales = new Map(departamentos.map((x) => [x.codigo, general(x.codigo, temas, porTema, pesos)]));
   const g = generales.get(codigo) ?? null;
   const lugar = puestos(generales);
   cambiar(cabecera.nombre, d.nombre);
@@ -373,7 +335,7 @@ function pintar() {
   cambiar($('titulo'), titulo);
   cambiar(
     $('explicacion'),
-    t ? `${t.explicacion} ${t.masEsMejor ? 'Más alto es mejor.' : 'Más bajo es mejor.'}` : 'Promedio de los nueve temas, según la importancia que le des a cada uno.',
+    t ? `${t.explicacion} ${t.masEsMejor ? 'Más alto es mejor.' : 'Más bajo es mejor.'}` : 'Promedio de los nueve temas. Todos cuentan igual.',
   );
   mapa.pintar((c) => color(p.get(c) ?? null), elegido, `Mapa de Colombia por departamentos: ${titulo}. Los mismos valores están en la lista.`);
   if (elegido) {
@@ -416,7 +378,7 @@ function dondeQueda(destino: Destino): string[] {
 }
 
 pintar();
-montarChat(() => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])), (destino) => {
+montarChat(() => generales, (destino) => {
   ir(destino);
   // Que en el menú también se vea dónde se llegó.
   document.querySelector(`#vistas [data-vista="${vista}"]`)?.scrollIntoView({ block: 'nearest' });

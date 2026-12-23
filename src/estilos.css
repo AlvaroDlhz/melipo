@@ -56,7 +56,6 @@
   :focus-visible { outline: 2px solid var(--color-tinta-2); outline-offset: 2px; }
   ::selection { background: rgb(255 255 255 / 0.36); }
   * { scrollbar-width: thin; scrollbar-color: var(--color-relleno-2) transparent; }
-  input[type='range'] { accent-color: var(--color-primario); cursor: pointer; }
 }
 
 @layer components {

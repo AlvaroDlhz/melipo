@@ -40,7 +40,7 @@ El botón «Pregúntale a Melipo» no usa inteligencia artificial: `src/asistent
 ## Cómo se calcula el puntaje
 
 1. Cada indicador se lleva a una escala de 0 a 100 comparando los departamentos entre sí. Los extremos se recortan en los percentiles 5 y 95.
-2. El puntaje general es el promedio de los nueve temas. En la web se puede cambiar cuánto pesa cada uno.
+2. El puntaje general es el promedio de los nueve temas. Todos cuentan igual.
 
 Límites que conviene conocer:
 

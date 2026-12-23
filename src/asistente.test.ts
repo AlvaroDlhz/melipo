@@ -1,13 +1,12 @@
 import { expect, test } from 'bun:test';
 import datos from './datos/colombia.json';
 import { INICIALES, responder, type Contexto } from './asistente';
-import { general, normalizar, type Pesos } from './puntaje';
+import { general, normalizar } from './puntaje';
 import type { Datos } from './tipos';
 
 const { temas, departamentos } = datos as Datos;
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
-const pesos = Object.fromEntries(temas.map((t) => [t.id, 1])) as Pesos;
-const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]));
+const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema)]));
 const di = (q: string, c?: Contexto) => {
   const r = responder(q, generales, c);
   return [...r.texto, ...(r.filas ?? []).flat(), ...(r.enlaces ?? []).map((e) => e.texto)].join(' ');
