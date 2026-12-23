@@ -235,9 +235,9 @@ export function responder(pregunta: string, generales: Map<string, number | null
   const compara = dice(q, 'departamento', 'departamentos', 'donde', 'region', 'regiones', 'lugar', 'mapa') || mejor || dice(q, 'peor', 'peores');
 
   if (dice(q, 'documento', 'documentos', 'fuente', 'fuentes', 'constitucion', 'archivo', 'archivos', 'descargar', 'de donde salen')) {
-    if (tema) return { texto: [`El dato de ${tema.nombre.toLowerCase()} es «${tema.indicador}», de ${tema.anio}. Lo publica ${tema.fuente}.`], enlaces: [fuente(tema)] };
-    if (dice(q, 'constitucion')) return { texto: ['Aquí puedes leer la Constitución de 1991 completa. De ahí sale lo que Melipo explica sobre las ramas del poder.'], enlaces: [{ texto: 'Constitución Política de Colombia', url: CONSTITUCION }] };
-    return { texto: ['Estos son los documentos y las fuentes que usa Melipo:'], enlaces: [{ texto: 'Constitución Política de Colombia', url: CONSTITUCION }, ...temas.map((t) => ({ texto: `${t.nombre}: ${t.fuente}, ${t.anio}`, url: t.url }))] };
+    if (tema) return { texto: [`El dato de ${tema.nombre.toLowerCase()} es «${tema.indicador}», de ${tema.anio}. Lo publica ${tema.fuente}.`], enlaces: [{ texto: `Ver ${tema.nombre.toLowerCase()} por departamento`, ir: { vista: tema.id } }, fuente(tema)] };
+    if (dice(q, 'constitucion')) return { texto: ['Aquí puedes leer la Constitución de 1991 completa. De ahí sale lo que Melipo explica sobre las ramas del poder.'], enlaces: [{ texto: 'Ver las ramas del poder', ir: { vista: 'poder' } }, { texto: 'Constitución Política de Colombia', url: CONSTITUCION }] };
+    return { texto: ['Estos son los documentos y las fuentes que usa Melipo:'], enlaces: [{ texto: 'Ver todas las fuentes', ir: { vista: 'fuentes' } }, { texto: 'Constitución Política de Colombia', url: CONSTITUCION }, ...temas.map((t) => ({ texto: `${t.nombre}: ${t.fuente}, ${t.anio}`, url: t.url }))] };
   }
 
   const i = DE_AYUDA.findIndex((p) => dice(q, ...p));

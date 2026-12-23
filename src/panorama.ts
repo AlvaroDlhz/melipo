@@ -1,5 +1,6 @@
 import { cifras, sectores, ULTIMO_ANIO, type Cifra } from './ejemplo';
 import { cambiar, descubre, llega, reducido } from './movimiento';
+import { bandera, escudo } from './simbolos';
 
 const numero = (v: number, d: number) => v.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
 const completo = (c: Cifra, v: number) => `${c.prefijo}${numero(v, c.decimales)} ${c.unidad}`;
@@ -50,7 +51,7 @@ export function crearPanorama(): HTMLElement {
     <div class="entra w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
     <h2 tabindex="-1" class="sr-only">Panorama de Colombia</h2>
     <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-      <p class="min-w-0 flex-1 basis-72 text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p>
+      <div class="flex min-w-0 flex-1 basis-72 items-center gap-3">${bandera('co')}${escudo('co')}<p class="min-w-0 flex-1 text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p></div>
       <span class="etiqueta">Datos de ejemplo</span>
     </div>
 

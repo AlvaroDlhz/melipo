@@ -35,7 +35,7 @@ Explica en palabras sencillas quién gobierna, quién hace las leyes, quién hac
 
 ## El chat es una simulación
 
-El botón «Pregúntale a Melipo» no usa inteligencia artificial: `src/asistente.ts` busca palabras en la pregunta y responde solo con lo que hay en la web. Si no lo tiene, lo dice.
+El botón «Pregúntale a Melipo» no usa inteligencia artificial: `src/asistente.ts` busca palabras en la pregunta y responde solo con lo que hay en la web. Si no lo tiene, lo dice. Cada respuesta muestra la ruta del sitio donde está esa información, y al pulsarla te lleva allí.
 
 ## Cómo se calcula el puntaje
 
@@ -50,9 +50,15 @@ Límites que conviene conocer:
 - Agua y pobreza se publican por municipio; aquí se promedian según la población de 2025.
 - Bogotá no tiene dato de medio ambiente, porque la fuente no la separa.
 
+## Banderas, escudos y logos
+
+Vienen de [Wikimedia Commons](https://commons.wikimedia.org) y están en `public/simbolos/`. `scripts/simbolos.py` baja las banderas y los escudos, y guarda el autor y la licencia de cada uno en `creditos.json`; se ven en la sección Fuentes. Los que tienen licencia CC BY-SA la conservan: no pasan a ser MIT.
+
+Los logos de partidos y oficinas llevan su autor y su licencia al lado (`src/secciones/partidos.datos.ts` y `src/logos.ts`). Esa licencia cubre el dibujo, no la marca, que sigue siendo de cada partido u oficina. La lista de partidos no es la oficial y aparecer en ella no significa apoyo. Nunca se ponen junto a personas inventadas.
+
 ## Licencia
 
-El código usa la licencia MIT. Los datos pertenecen a las entidades que los publican.
+El código usa la licencia MIT. Los datos pertenecen a las entidades que los publican, y las banderas, escudos y logos, a sus autores.
 
 ## El mapa de Mi municipio
 

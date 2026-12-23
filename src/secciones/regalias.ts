@@ -3,9 +3,11 @@ import type { FeatureCollection, Position } from 'geojson';
 import crudo from '../datos/mapa.json';
 import { llega } from '../movimiento';
 import { ruta } from '../ruta';
+import { bandera, simbolos } from '../simbolos';
 import { ATRAS, barra, cabecera, dice, dinero, FLECHA, numero, type EnChat, type Ir, type Seccion } from './base';
 import { deptoEn, guardado, municipioEn } from './municipio.datos';
 import { ANIOS, LUGAR, municipioDe, regalias, regaliasDe, type Estado, type Proyecto, type Regalias } from './regalias.datos';
+import { codigoDe } from './territorio';
 
 const QUE_SON = 'Las regalías son la plata que pagan las empresas por sacar petróleo, gas, carbón u oro del suelo, que es de todos. Esa plata se reparte entre las regiones para hacer obras.';
 const PERIODO = `${ANIOS[0]} y ${ANIOS.at(-1)}`;
@@ -47,7 +49,7 @@ const lista = (dibujo: string) => `
   <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section class="tarjeta p-2 pt-5"><h3 class="px-3 text-lg font-semibold">Quién recibió más</h3><p class="px-3 text-base text-tinta-3">Toca un municipio para ver en qué se gastó.</p>
       <ol class="mt-2 gap-x-3 2xl:columns-2">${regalias.map((x, i) => `<li class="break-inside-avoid"><button type="button" data-ver="${x.id}" class="fila flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left">
-        <span class="w-6 shrink-0 text-tinta-3 tabular-nums">${i + 1}</span>
+        <span class="w-6 shrink-0 text-tinta-3 tabular-nums">${i + 1}</span>${bandera(codigoDe(x.id))}
         <span class="min-w-0 flex-1 space-y-1.5"><span class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="text-base font-semibold text-tinta">${municipioDe(x.id).nombre}</span><span class="text-base text-tinta tabular-nums">${dinero(x.total)}</span></span>
           ${barra((x.total / MAYOR) * 100)}<span class="block text-tinta-3">Sin gastar: ${dinero(x.sinGastar)}</span></span>${FLECHA}</button></li>`).join('')}</ol></section>
     <section class="tarjeta p-5"><h3 class="text-lg font-semibold">Dónde están</h3><p class="mb-3 text-base text-tinta-3">Punto más grande: recibió más plata.</p>${dibujo}</section>
@@ -65,7 +67,7 @@ function detalle(x: Regalias) {
   const enlace = (vista: string, texto: string) => `<button type="button" data-vista="${vista}" data-foco="${x.id}" class="ficha flex min-h-14 items-center justify-between gap-3 p-4 text-left text-base font-medium text-tinta">${texto}${FLECHA}</button>`;
   return `
     <nav aria-label="Volver" class="mb-3"><button type="button" data-lista class="boton min-h-11">${ATRAS}Volver a la lista</button></nav>
-    <div>${cabecera(`Regalías de ${m.nombre}`, `${m.departamento}. Entre ${PERIODO} recibió <strong class="font-semibold text-tinta">${dinero(x.total)}</strong>. De cada 100 pesos, ${de100(x.sinGastar, x.total)} siguen sin gastar.`)}</div>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">${simbolos(codigoDe(x.id), m.nombre)}<div class="min-w-0 flex-1 basis-72">${cabecera(`Regalías de ${m.nombre}`, `${m.departamento}. Entre ${PERIODO} recibió <strong class="font-semibold text-tinta">${dinero(x.total)}</strong>. De cada 100 pesos, ${de100(x.sinGastar, x.total)} siguen sin gastar.`)}</div></div>
     <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${bloque('En qué se ha gastado', filas([...x.gastos.map((g): [string, number] => [g.en, g.valor]), ['Sin gastar todavía', x.sinGastar]], x.total))}
       <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
@@ -104,6 +106,7 @@ export function crear(ir: Ir): Seccion {
 }
 
 export const chat: EnChat = {
+  donde: (foco) => (regaliasDe(foco) ? [municipioDe(foco).nombre] : []),
   palabras: ['regalias', 'regalia', 'petroleo', 'carbon', 'minas', 'mineria'],
   responder(q) {
     const mio = dice(q, 'mi municipio', 'mi ciudad', 'mi pueblo') ? guardado() : undefined;

@@ -1,16 +1,18 @@
 import { llega } from '../movimiento';
 import { dibujarRetrato, type Aspecto } from '../personas';
+import { conEmblema, credito, logo } from '../logos';
 import { ruta } from '../ruta';
 import { ATRAS, barra, cabecera, dice, dinero, FLECHA, numero, type EnChat, type Ir, type Seccion } from './base';
 import {
   aprobada, candidaturas, CONGRESISTAS, congresistas, desglose, elecciones, faltas, leyes, ORIGENES, recibido, vecesFalto, VOTOS,
   type Candidatura, type Congresista, type Ley, type Origen, type Voto,
 } from './elecciones.datos';
+import { LISTA_CNE, partidos, type Partido } from './partidos.datos';
 
-type Parte = 'candidatos' | 'dinero' | 'votos';
+type Parte = 'candidatos' | 'dinero' | 'votos' | 'partidos';
 type Pantalla = { tipo: 'inicio' | 'candidato' | 'pago' | 'ley' | 'congresista'; id: string };
 const INICIO: Pantalla = { tipo: 'inicio', id: '' };
-const PARTES: Record<Parte, string> = { candidatos: 'Quién se presenta', dinero: 'Quién paga cada campaña', votos: 'Cómo votó el Congreso' };
+const PARTES: Record<Parte, string> = { candidatos: 'Quién se presenta', dinero: 'Quién paga cada campaña', votos: 'Cómo votó el Congreso', partidos: 'Partidos' };
 const MODOS: [string, string][] = [['ley', 'Ver por ley'], ['persona', 'Ver por persona']];
 const LUGARES: [string, string][] = [['todos', 'Todos los lugares'], ...elecciones.map((e): [string, string] => [e.id, e.corto])];
 
@@ -28,7 +30,7 @@ const delTope = (c: Candidatura) => Math.round((recibido(c) / deEleccion(c).tope
 
 const fichaCandidatura = (c: Candidatura) => boton('candidato', c.id, `${retrato(c.aspecto, 'size-16')}
   <span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.nombre}</span>
-    <span class="mt-1 block text-base text-tinta-2">${deEleccion(c).nombre}</span><span class="block text-tinta-3">${c.partido}</span></span>`);
+    <span class="mt-1 block text-base text-tinta-2">${deEleccion(c).nombre}</span><span class="mt-0.5 block text-tinta-3">${conEmblema(c.partido)}</span></span>`);
 const fichaPago = (c: Candidatura) => boton('pago', c.id, `<span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.nombre}</span>
   <span class="block text-tinta-3">${deEleccion(c).nombre}</span>
   <span class="mt-3 mb-2 block text-base">Ha recibido <strong class="font-semibold text-tinta">${dinero(recibido(c))}</strong></span>
@@ -38,12 +40,18 @@ const fichaLey = (l: Ley) => boton('ley', l.id, `<span class="min-w-0 flex-1">${
   <span class="mt-2 block text-tinta-3 tabular-nums">${l.favor} a favor · ${l.contra} en contra · ${l.ausentes} faltaron</span></span>`);
 const fichaCongresista = (c: Congresista) => boton('congresista', c.id, `${retrato(c.aspecto, 'size-16')}
   <span class="min-w-0 flex-1"><span class="block text-lg leading-tight font-semibold text-tinta">${c.nombre}</span>
-    <span class="mt-1 block text-tinta-3">${c.cargo} · ${c.partido}</span><span class="mt-1 block text-base text-tinta-2">${vecesFalto(c)}</span></span>`);
+    <span class="mt-1 block text-tinta-3">${c.cargo} · ${conEmblema(c.partido)}</span><span class="mt-1 block text-base text-tinta-2">${vecesFalto(c)}</span></span>`);
+
+// Los partidos reales van aparte: nunca junto a las personas inventadas.
+const fichaPartido = (p: Partido) => `<li class="tarjeta flex min-w-0 items-center gap-4 p-4">${logo('partido', p.id, 'h-20 w-28 p-2')}
+  <div class="min-w-0 flex-1"><h3 class="text-base leading-snug font-semibold">${p.nombre}</h3>${p.desde ? `<p class="text-tinta-2">Desde ${p.desde}</p>` : ''}
+    <p class="mt-1 text-xs wrap-anywhere text-tinta-3">Logo: ${credito(p)}</p></div></li>`;
 
 const INTROS: Record<Parte, string> = {
   candidatos: 'Las próximas elecciones de alcaldes y gobernadores son en octubre de 2027. Todavía no hay candidatos oficiales: estas personas son inventadas y salen en orden alfabético.',
   dinero: 'La campaña de 2027 aún no empieza. Así se vería cuánto dinero recibe cada una y quién lo pone. El tope es lo máximo que se puede gastar; aquí es inventado.',
   votos: `Cinco proyectos de ley inventados y el voto de ocho congresistas inventados. En este ejemplo votan ${CONGRESISTAS} personas en total.`,
+  partidos: 'Algunos partidos y movimientos reales de Colombia, en orden alfabético. No están todos: no es la lista oficial. Los logos son de cada partido, y estar aquí no significa apoyo ni acuerdo. Las personas de las otras pestañas son inventadas y sus partidos también.',
 };
 
 const persona = (c: { aspecto: Aspecto; nombre: string }, etiqueta: string, lineas: string) => `<header class="tarjeta flex flex-wrap items-center gap-5 p-5">${retrato(c.aspecto, 'size-24')}
@@ -54,7 +62,7 @@ const TERCERA = 'grid min-w-0 gap-3 md:max-xl:col-span-2 md:max-xl:grid-cols-[re
 
 const pantallaCandidato = (c: Candidatura) => `
   <div class="${TRES}"><div class="grid min-w-0 gap-3">
-    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">Quiere llegar a la ${deEleccion(c).nombre}</p><p class="mt-1 text-base text-tinta-3">${c.partido} · ${c.edad} años</p>`)}
+    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">Quiere llegar a la ${deEleccion(c).nombre}</p><p class="mt-1 text-base text-tinta-3">${conEmblema(c.partido)} · ${c.edad} años</p>`)}
     ${bloque('Quién es', `<p class="mt-2 text-base">${c.acerca}</p>`)}
   </div>
     ${bloque('Tres cosas que propone', `<ol class="mt-3 divide-y divide-linea">${c.propuestas.map((p, i) => `<li class="flex items-center gap-4 py-3 last:pb-0"><span class="retrato size-9">${i + 1}</span><span class="min-w-0 text-base">${p}</span></li>`).join('')}</ol>`)}
@@ -83,7 +91,7 @@ const pantallaLey = (l: Ley) => `${cabecera(l.nombre, l.frase)}
 
 const pantallaCongresista = (c: Congresista) => `
   <div class="${TRES}">
-    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">${c.cargo}</p><p class="mt-1 text-base text-tinta-3">${c.partido}</p>`)}
+    ${persona(c, 'Persona inventada', `<p class="mt-1 text-lg leading-snug text-tinta">${c.cargo}</p><p class="mt-1 text-base text-tinta-3">${conEmblema(c.partido)}</p>`)}
     ${bloque('Cómo votó', `<ul class="mt-2 -mx-3">${leyes.map((l, i) => boton('ley', l.id, `<span class="min-w-0 flex-1 text-base text-tinta">${l.nombre}</span>${voto(c.votos[i]!)}`, 'fila min-h-12 px-3 py-2')).join('')}</ul>`)}
     <div class="${TERCERA}">${bloque('Cuántas veces faltó', `<p class="mt-2 text-base">${vecesFalto(c)}.</p>${faltas(c) ? '<p class="mt-2 text-tinta-3">A veces hay un motivo, como una enfermedad o un permiso. Aquí no aparece.</p>' : ''}`)}
     ${c.perfil ? bloque('Conoce más', `<button type="button" data-cargo="${c.perfil}" class="boton mt-3 min-h-11">Ver su perfil ${FLECHA}</button>`) : ''}</div>
@@ -103,7 +111,7 @@ export function crear(ir: Ir): Seccion {
 
   function listar() {
     const cs = candidaturas.filter((c) => lugar === 'todos' || c.eleccion === lugar);
-    const [fichas, cuenta] = parte === 'votos'
+    const [fichas, cuenta] = parte === 'partidos' ? [partidos.map(fichaPartido), `${partidos.length} partidos y movimientos con un logo libre en Wikimedia Commons`] : parte === 'votos'
       ? modo === 'ley' ? [leyes.map(fichaLey), `${leyes.length} proyectos de ley, del más nuevo al más antiguo`] : [congresistas.map(fichaCongresista), `${congresistas.length} congresistas, en orden alfabético`]
       : [cs.map(parte === 'dinero' ? fichaPago : fichaCandidatura), `${cs.length} personas, en orden alfabético`];
     q('[data-cuenta]').textContent = cuenta;
@@ -112,7 +120,7 @@ export function crear(ir: Ir): Seccion {
   function pintarParte() {
     marcar('parte', parte);
     q('[data-intro]').textContent = INTROS[parte];
-    q('[data-opciones]').innerHTML = parte === 'votos' ? opciones('Cómo verlo', MODOS, modo) : opciones('Lugar', LUGARES, lugar);
+    q('[data-opciones]').innerHTML = parte === 'partidos' ? `<a class="boton mt-3 min-h-11" href="${LISTA_CNE}" target="_blank" rel="noreferrer">Ver la lista oficial del CNE<span class="sr-only"> (otra pestaña)</span></a>` : parte === 'votos' ? opciones('Cómo verlo', MODOS, modo) : opciones('Lugar', LUGARES, lugar);
     listar();
   }
   const nombre = (p: Pantalla) => p.tipo === 'inicio' ? PARTES[parte] : p.tipo === 'ley' ? de(leyes, p.id)!.nombre : p.tipo === 'congresista' ? dosNombres(de(congresistas, p.id)!.nombre) : p.tipo === 'pago' ? `Campaña de ${dosNombres(de(candidaturas, p.id)!.nombre)}` : dosNombres(de(candidaturas, p.id)!.nombre);
@@ -181,6 +189,11 @@ const enlace = (texto: string, foco: string) => ({ texto, ir: { vista: 'eleccion
 const SOBRE = { candidatos: '¿Quiénes son los candidatos?', campanas: '¿Quién paga las campañas?', votos: '¿Cómo votó el Congreso?', faltas: '¿Quién faltó más a votar?' };
 
 export const chat: EnChat = {
+  donde(foco) {
+    const pago = foco.startsWith('pago:'), id = pago ? foco.slice(5) : foco;
+    const c = de(candidaturas, id) ?? de(congresistas, id), l = de(leyes, id);
+    return l ? [l.nombre] : c ? [`${pago ? 'Campaña de ' : ''}${dosNombres(c.nombre)}`] : [];
+  },
   palabras: ['elecciones', 'candidato', 'candidata', 'candidatos', 'candidatas', 'candidatura', 'candidaturas', 'quien se presenta', 'quienes se presentan', 'campana', 'campanas', 'votar', 'por quien voto', 'como voto', 'como votaron', 'que voto', 'votaron', 'votaciones', 'votacion', 'falto', 'faltaron', 'faltan mas', 'proyecto de ley', 'proyectos de ley',
     ...candidaturas.map((c) => dosNombres(c.nombre)), ...congresistas.filter((c) => !c.perfil).map((c) => dosNombres(c.nombre)), ...leyes.map((l) => l.nombre)],
   responder(q) {

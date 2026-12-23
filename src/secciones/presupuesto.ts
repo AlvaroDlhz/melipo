@@ -1,6 +1,7 @@
 import { limpiar } from '../asistente';
 import { llega } from '../movimiento';
 import { ruta } from '../ruta';
+import { simbolos } from '../simbolos';
 import { ATRAS, barra, cabecera, CAMPO, dice, dinero, FLECHA, numero, type EnChat, type Ir, type Seccion } from './base';
 import { municipios } from './lugares';
 import { actual, ANIO, CORTE, gastado, historia, poblacion, repartido, reparto, sectores, total, type Reparto, type Sector } from './presupuesto.datos';
@@ -55,7 +56,7 @@ function pantallaDepto(codigo: string) {
   if (!d) return '<p class="text-base">Elige un departamento para ver cuánto recibe.</p>';
   const p = parte(d.gastado, d.recibe);
   const dato = (nombre: string, valor: string, nota: string) => `<div class="min-w-0"><dt class="text-base">${nombre}</dt><dd class="mt-1"><span class="block text-2xl leading-tight font-semibold text-tinta">${valor}</span><span class="mt-1 block text-tinta-3">${nota}</span></dd></div>`;
-  return `<section><h3 tabindex="-1" class="text-lg font-semibold outline-none">${d.nombre} en ${ANIO}</h3>
+  return `<section><div class="flex flex-wrap items-center gap-x-5 gap-y-3">${simbolos(codigo, d.nombre)}<h3 tabindex="-1" class="min-w-0 text-lg font-semibold outline-none">${d.nombre} en ${ANIO}</h3></div>
     <dl class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
       ${dato('Recibe', dinero(d.recibe), 'En todo el año')}
       ${dato('Por habitante', porHabitante(d.recibe, d.poblacion), `Son ${numero(d.poblacion)} personas. En el país, el promedio es ${PROMEDIO}`)}
@@ -139,6 +140,7 @@ const buscarDepto = (q: string): Reparto | undefined => porNombre.find((d) => di
 const sugerencias = ['¿Cuánto se gasta en salud?', '¿Cuánto recibe Antioquia?', '¿En qué se gasta el presupuesto?'];
 
 export const chat: EnChat = {
+  donde: (foco) => sectores.filter((s) => s.id === foco).map((s) => s.nombre),
   palabras: ['en que se gasta', 'en que gasta', 'en que se va', 'cuanto se gasta', 'cuanto se ha gastado', 'cuanto han gastado', 'cuanto gasta', 'cuanto recibe', 'gasto publico', 'presupuesto de', 'presupuesto para', 'presupuesto en', 'presupuesto tiene', 'de cada 100', 'mis impuestos'],
   responder(q) {
     // Eso lo contestan otras secciones.

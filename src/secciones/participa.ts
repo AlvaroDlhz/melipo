@@ -1,11 +1,13 @@
 import { llega } from '../movimiento';
 import { ruta } from '../ruta';
+import { bandera } from '../simbolos';
 import { ATRAS, cabecera, CAMPO, dice, numero, seguro, type EnChat, type Ir, type Seccion } from './base';
 import { municipios } from './lugares';
 import {
   CLAVE, ESTADOS, fotoValida, leerGuardado, MAX, nombreLugar, propuestas, reducir, reportes, TEMAS, TIPOS, validarPropuesta, validarReporte,
   type Errores, type Guardado, type Propuesta, type Reporte, type Tema, type Tipo,
 } from './participa.datos';
+import { codigoDe } from './territorio';
 
 type Parte = 'reportes' | 'propuestas';
 type Pantalla = 'inicio' | 'reportar' | 'proponer';
@@ -52,14 +54,16 @@ const cuentaPropuesta = (p: Propuesta, sumado: boolean) => cuantas(p.apoyos + Nu
 const sumar = (id: string, texto: string, sobre: string, cuenta: string, sumado: boolean) => `<p data-cuantas="${id}" class="text-base tabular-nums">${cuenta}</p>
   <button type="button" data-sumar="${id}" aria-pressed="${sumado}" aria-label="${texto}: ${sobre}" class="boton min-h-11">${texto}</button>`;
 
+/** «Otro municipio» no tiene bandera; una propuesta para todo el país lleva la de Colombia. */
+const suBandera = (id: string) => id === 'otro' ? '' : bandera(id === 'pais' ? 'co' : codigoDe(id), 'h-4 w-6');
 const fichaReporte = (r: Reporte, sumado: boolean) => `<li class="tarjeta flex min-w-0 flex-col p-5">
   <p class="flex flex-wrap items-center gap-2">${marca(ESTADOS[r.estado].nombre, ESTADOS[r.estado].estado)}<span class="text-tinta-3">${fecha(r.fecha)}</span></p>
-  <h3 class="mt-3 text-lg leading-tight font-semibold">${TIPOS[r.tipo]} · ${nombreLugar(r.municipio)}</h3>
+  <h3 class="mt-3 flex items-center gap-2.5 text-lg leading-tight font-semibold">${suBandera(r.municipio)}<span class="min-w-0">${TIPOS[r.tipo]} · ${nombreLugar(r.municipio)}</span></h3>
   <p class="text-tinta-3 wrap-anywhere">${seguro(r.lugar)}</p><p class="mt-2 text-base wrap-anywhere whitespace-pre-line">${seguro(r.descripcion)}</p>
   ${fotoValida(r.foto) ? `<img src="${r.foto}" alt="${seguro(r.alt ?? `Foto del reporte: ${TIPOS[r.tipo]}`)}" class="mt-3 max-h-72 w-full rounded-control object-contain" />` : ''}
   <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">${esMio(r.id) ? `<p class="text-base">Lo escribiste tú</p>${borrar(r.id, 'tu reporte')}` : sumar(r.id, 'A mí también me pasa', `${TIPOS[r.tipo]} en ${nombreLugar(r.municipio)}`, cuentaReporte(r, sumado), sumado)}</div></li>`;
 const fichaPropuesta = (p: Propuesta, sumado: boolean) => `<li class="tarjeta flex min-w-0 flex-col p-5">
-  <p class="flex flex-wrap items-center gap-2">${marca(TEMAS[p.tema])}${esMio(p.id) ? marca(ESTADOS.aqui.nombre) : ''}<span class="text-tinta-3">${nombreLugar(p.municipio)} · ${fecha(p.fecha)}</span></p>
+  <p class="flex flex-wrap items-center gap-2">${marca(TEMAS[p.tema])}${esMio(p.id) ? marca(ESTADOS.aqui.nombre) : ''}<span class="flex min-w-0 items-center gap-2 text-tinta-3">${suBandera(p.municipio)}<span class="min-w-0">${nombreLugar(p.municipio)} · ${fecha(p.fecha)}</span></span></p>
   <h3 class="mt-3 text-lg leading-tight font-semibold wrap-anywhere">${seguro(p.titulo)}</h3><p class="mt-2 text-base wrap-anywhere whitespace-pre-line">${seguro(p.cambio)}</p>
   <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">${sumar(p.id, 'La apoyo', seguro(p.titulo), cuentaPropuesta(p, sumado), sumado)}${esMio(p.id) ? borrar(p.id, 'tu propuesta') : ''}</div></li>`;
 
@@ -297,6 +301,7 @@ export function crear(_ir: Ir): Seccion {
 const enlace = (texto: string, foco: string) => ({ texto, ir: { vista: 'participa', foco } });
 const ALCALDIA = { texto: 'Conocer la alcaldía', ir: { cargo: 'alcaldias' } };
 export const chat: EnChat = {
+  donde: (foco) => (foco in TITULOS ? [TITULOS[foco as keyof typeof TITULOS]] : []),
   // «calle», «hueco» o «basura» solos los contesta el asistente: hay que ir a la alcaldía.
   palabras: ['reportar', 'reportes', 'hacer un reporte', 'problema en mi barrio', 'problemas en mi barrio', 'hay un problema', 'que problemas', 'problemas reportados', 'propuestas', 'una propuesta', 'mi propuesta', 'proponer', 'propongo', 'tengo una idea', 'participar'],
   responder(q) {

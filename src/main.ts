@@ -1,3 +1,4 @@
+import { bandera, simbolos } from './simbolos';
 import './estilos.css';
 import type { Destino } from './asistente';
 import { montarChat } from './chat';
@@ -7,6 +8,7 @@ import { crearMapa } from './mapa';
 import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento';
 import { crearPanorama } from './panorama';
 import { crearPoder } from './poder';
+import { cargos, grupos } from './poder.datos';
 import { general, normalizar, puestos, type Pesos } from './puntaje';
 import { escucharRuta, pasosDe, pintarRuta, type Paso } from './ruta';
 import type { Seccion } from './secciones/base';
@@ -91,8 +93,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           </div>
           <div data-detalle hidden class="p-4">
             <button type="button" data-volver class="boton">Ver todos los departamentos</button>
-            <h2 tabindex="-1" class="mt-4 text-xl leading-tight font-semibold outline-none"></h2>
-            <p data-habitantes class="mt-1 text-tinta-3"></p>
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4"><div data-simbolos class="empty:hidden"></div>
+            <div class="min-w-0 flex-1 basis-40"><h2 tabindex="-1" class="text-xl leading-tight font-semibold outline-none"></h2>
+            <p data-habitantes class="mt-1 text-tinta-3"></p></div></div>
             <p class="mt-4 flex items-baseline gap-3"><span data-puntaje class="text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-puesto class="text-tinta-3"></span></p>
             <ul class="-mx-2 mt-4 grid grid-cols-[minmax(0,1fr)] gap-1 2xl:grid-cols-2 2xl:gap-x-3"></ul>
           </div>
@@ -232,10 +235,10 @@ const filas = new Map(
   departamentos.map((d) => {
     const li = document.createElement('li');
     li.className = 'relative bg-panel';
-    li.innerHTML = `<button type="button" data-codigo="${d.codigo}" class="fila grid min-h-9 w-full grid-cols-[1.5rem_1fr_auto_auto] items-center gap-x-2 px-2 py-1.5 text-left pointer-coarse:min-h-11">
-      <span class="text-xs text-tinta-3 tabular-nums"></span><span class="text-tinta">${d.nombre}</span><span class="font-medium tabular-nums"></span><span class="muestra"></span></button>`;
+    li.innerHTML = `<button type="button" data-codigo="${d.codigo}" class="fila grid min-h-9 w-full grid-cols-[1.5rem_auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-2 py-1.5 text-left pointer-coarse:min-h-11">
+      <span class="text-xs text-tinta-3 tabular-nums"></span>${bandera(d.codigo, 'h-4 w-6')}<span class="truncate text-tinta">${d.nombre}</span><span class="font-medium tabular-nums"></span><span class="muestra"></span></button>`;
     const boton = li.querySelector('button')!;
-    const [puesto, , dato, muestra] = [...boton.children] as HTMLElement[];
+    const [puesto, , , dato, muestra] = [...boton.children] as HTMLElement[];
     return [d.codigo, { li, boton, puesto: puesto!, dato: dato!, muestra: muestra! }];
   }),
 );
@@ -302,6 +305,12 @@ function pintarDetalle(codigo: string) {
   const g = generales.get(codigo) ?? null;
   const lugar = puestos(generales);
   cambiar(cabecera.nombre, d.nombre);
+  // Solo al cambiar de lugar: repintar por un tema haría parpadear las imágenes.
+  const dibujos = $d('[data-simbolos]');
+  if (dibujos.dataset.simbolos !== codigo) {
+    dibujos.dataset.simbolos = codigo;
+    dibujos.innerHTML = simbolos(codigo, d.nombre);
+  }
   cambiar(cabecera.habitantes, `${d.poblacion.toLocaleString('es-CO')} habitantes`);
   if (g === null) cambiar(cabecera.puntaje, '–');
   else contar(cabecera.puntaje, g);
@@ -383,15 +392,32 @@ function ir(destino: Destino) {
     pintar();
     return poder.abrirCargo(destino.cargo);
   }
+  // Sin nada concreto, se llega a la entrada, no a lo último que se miró allí.
+  if (!destino.departamento && !destino.foco) return entrar(destino.vista as Vista);
   vista = destino.vista as Vista;
   if (destino.departamento) return elegir(destino.departamento);
   pintar();
   scrollTo(0, 0);
   if (!(vista in secciones)) return;
   const s = seccion(vista as SeccionId);
-  if (destino.foco) s.abrir?.(destino.foco);
-  else s.el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  s.abrir?.(destino.foco!);
+}
+
+/** La misma ruta que saldrá arriba al llegar, para mostrarla en el chat. */
+function dondeQueda(destino: Destino): string[] {
+  if ('cargo' in destino) {
+    const c = cargos.find((x) => x.id === destino.cargo)!;
+    return ['Inicio', nombres.get('poder')!, grupos.find((g) => g.id === c.grupo)!.hace, c.persona];
+  }
+  const { vista: v, departamento, foco } = destino;
+  if (v === 'panorama') return ['Inicio', 'Panorama'];
+  const dentro = departamento ? [porCodigo.get(departamento)!.nombre] : foco && v in secciones ? secciones[v as SeccionId].chat.donde?.(foco) ?? [] : [];
+  return ['Inicio', nombres.get(v as Vista)!, ...dentro];
 }
 
 pintar();
-montarChat(() => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])), ir);
+montarChat(() => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])), (destino) => {
+  ir(destino);
+  // Que en el menú también se vea dónde se llegó.
+  document.querySelector(`#vistas [data-vista="${vista}"]`)?.scrollIntoView({ block: 'nearest' });
+}, dondeQueda);

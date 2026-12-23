@@ -1,9 +1,11 @@
 import { limpiar, type Respuesta } from '../asistente';
 import { llega } from '../movimiento';
 import { ruta } from '../ruta';
+import { bandera } from '../simbolos';
 import { ATRAS, barra, cabecera, CAMPO, dice, dinero, FLECHA, seguro, type EnChat, type Ir, type Seccion } from './base';
 import { alertas, contratos, empresas, porEmpresa, REGLAS, suma, type Contrato, type Modo } from './contratos.datos';
 import { municipios } from './lugares';
+import { codigoDe } from './territorio';
 
 const MODOS: Record<Modo, { simple: string; oficial: string; explica: string }> = {
   abierto: { simple: 'Concurso abierto', oficial: 'licitación pública', explica: 'Varias empresas pueden presentarse y se escoge la mejor oferta.' },
@@ -14,6 +16,8 @@ const POR_PAGINA = 18; // llena las filas con 1, 2 o 3 columnas
 const FICHAS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3';
 
 const lugar = (c: Contrato) => municipios.find((m) => m.id === c.municipio)?.nombre ?? 'Varios lugares del país';
+/** La bandera del lugar; la de Colombia si es para varios. */
+const suBandera = (c: Contrato, clase?: string) => bandera(c.municipio ? codigoDe(c.municipio) : 'co', clase);
 const cuenta = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`;
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const conAlertas = (lista: Contrato[]) => lista.filter((c) => alertas(c).length);
@@ -22,7 +26,7 @@ const tarjeta = (c: Contrato) => {
   const n = alertas(c).length;
   return `<li class="grid min-w-0"><button type="button" data-contrato="${c.id}" class="ficha flex min-w-0 items-center gap-3 p-4 text-left">
     <span class="min-w-0 flex-1"><span class="block text-base leading-snug font-semibold text-tinta">${c.que}</span>
-      <span class="mt-0.5 block text-base text-tinta-2">${lugar(c)} · ${dinero(c.valor)}</span>
+      <span class="mt-1 flex items-center gap-2 text-base text-tinta-2">${suBandera(c, 'h-4 w-6')}<span class="min-w-0">${lugar(c)} · ${dinero(c.valor)}</span></span>
       <span class="block text-tinta-3">Lo recibe ${empresas[c.empresa]}</span>
       ${n ? `<span class="estado mt-2" data-estado="abierto">${cuenta(n, 'alerta')}</span>` : ''}</span>${FLECHA}</button></li>`;
 };
@@ -70,7 +74,7 @@ function pantallaContrato(c: Contrato) {
   const a = alertas(c), modo = MODOS[c.modo], m = municipios.find((x) => x.id === c.municipio);
   const dato = (t: string, v: string) => `<div class="py-3 first:pt-0 last:pb-0"><dt class="text-tinta-3">${t}</dt><dd class="text-base text-tinta">${v}</dd></div>`;
   return `
-    ${cabecera(c.que, `${lugar(c)} · ${dinero(c.valor)}`)}
+    ${cabecera(c.que, `<span class="flex items-center gap-2.5">${suBandera(c)}<span class="min-w-0">${lugar(c)} · ${dinero(c.valor)}</span></span>`)}
     <div class="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
       <div class="grid min-w-0 gap-3">
         ${bloque(a.length ? `Tiene ${cuenta(a.length, 'alerta')}` : 'No tiene alertas', a.length
@@ -212,6 +216,7 @@ const SIN_CONTRATOS = ['Bogotá', 'Cundinamarca', 'Norte de Santander', 'Cúcuta
 
 const S_ALERTAS = '¿Qué contratos tienen alertas?', S_EMPRESAS = '¿Qué empresas reciben más contratos?', S_DEDO = '¿Qué es un contrato a dedo?';
 export const chat: EnChat = {
+  donde: (foco) => contratos.filter((c) => c.id === foco).map((c) => c.que),
   palabras: ['contrato', 'contratos', 'contratista', 'contratistas', 'contratacion', 'licitacion', 'licitaciones', 'a dedo'],
   responder(q) {
     if (!dice(q, ...chat.palabras)) return null;

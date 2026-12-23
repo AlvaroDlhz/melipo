@@ -1,3 +1,4 @@
+import { bandera, simbolos } from '../simbolos';
 import { limpiar, type Respuesta } from '../asistente';
 import crudo from '../datos/colombia.json';
 import { dibujarRetrato } from '../personas';
@@ -35,8 +36,10 @@ const bloque = (titulo: string, aviso: string, contenido: string) => `<section c
 
 // --- Las listas: hacen lo mismo que el mapa ---
 interface Opcion { codigo: string; nombre: string; nota?: string; marca?: string }
+/** Departamentos (dos cifras) y municipios (cinco). Las regiones y los pueblos no tienen bandera. */
+const CON_BANDERA = /^\d{2}(\d{3})?$/;
 const opcion = (o: Opcion) => `<li><button type="button" data-lugar="${o.codigo}" class="fila flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left">
-  <span class="min-w-0 flex-1"><span class="block text-base leading-snug font-medium text-tinta">${seguro(o.nombre)}${o.marca ? ` <span class="etiqueta ml-1 whitespace-nowrap">${o.marca}</span>` : ''}</span>${o.nota ? `<span class="block text-tinta-3">${o.nota}</span>` : ''}</span>${FLECHA}</button></li>`;
+  ${CON_BANDERA.test(o.codigo) ? bandera(o.codigo) : ''}<span class="min-w-0 flex-1"><span class="block text-base leading-snug font-medium text-tinta">${seguro(o.nombre)}${o.marca ? ` <span class="etiqueta ml-1 whitespace-nowrap">${o.marca}</span>` : ''}</span>${o.nota ? `<span class="block text-tinta-3">${o.nota}</span>` : ''}</span>${FLECHA}</button></li>`;
 /** En dos columnas donde quepan: se lee de lado a lado. */
 const lista = (titulo: string, opciones: Opcion[], corta = false) => `<section class="tarjeta overflow-hidden"><h3 class="border-b border-linea px-5 py-4 text-lg font-semibold">${titulo}</h3>
   <ul class="grid content-start overflow-y-auto p-2 @2xl:grid-cols-2 @2xl:gap-x-2 @5xl:grid-cols-3 ${corta ? 'max-h-72' : 'max-h-[26rem] lg:max-h-[min(38rem,62vh)]'}">${opciones.map(opcion).join('')}</ul></section>`;
@@ -91,7 +94,12 @@ function enElMunicipio(codigo: string, g: Geografia): Dibujo | null {
 /** El mapa es para orientarse: pequeño y fijo arriba a la izquierda. La información usa el resto. */
 const marco = (codigo: string, mapa: string, cabeza: string, alLado: string, debajo = '') => `<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
   <div class="tarjeta overflow-hidden p-2 max-md:mx-auto max-md:w-full max-md:max-w-64 md:sticky md:top-15">${codigo && subir(codigo)}<div class="relative" data-mapa>${mapa}</div></div>
-  <div class="@container min-w-0">${cabeza}<div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3" data-lado>${alLado}</div>${debajo}</div></div>`;
+  <div class="@container min-w-0">${conSimbolos(codigo, cabeza)}<div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3" data-lado>${alLado}</div>${debajo}</div></div>`;
+/** La bandera y el escudo del lugar, al lado de su explicación y sus botones. */
+const conSimbolos = (codigo: string, cabeza: string) => {
+  const dibujos = !codigo ? simbolos('co', 'Colombia') : CON_BANDERA.test(codigo) ? simbolos(codigo, seguro(nombreDe(codigo) ?? '')) : '';
+  return dibujos ? `<div class="flex flex-wrap items-start gap-x-6 gap-y-4">${dibujos}<div class="min-w-0 flex-1 basis-64">${cabeza}</div></div>` : cabeza;
+};
 const CARGANDO = '<p class="grid h-full min-h-80 place-items-center text-base text-tinta-3" role="status">Cargando el mapa…</p>';
 const FALLO = '<div class="grid h-full min-h-80 place-items-center p-5 text-center" role="alert"><div><p class="text-base text-tinta">No se pudo cargar el mapa. Revisa tu conexión.</p><button type="button" data-reintentar class="boton mt-4 min-h-11">Intentar de nuevo</button></div></div>';
 const subir = (codigo: string) => {
@@ -304,6 +312,7 @@ const DE_OTROS = ['contrato', 'contratos', 'regalias', 'regalia', 'petroleo', 'p
   'elecciones', 'candidato', 'candidatos', 'candidata', 'votar', 'vigila', 'vigilan', 'que hace', 'cuanto dura', 'como se elige', 'quien elige', 'eleccion', 'partido', 'campana', 'financio', 'robaron', 'denunciar', 'denuncia', 'denuncio'];
 
 export const chat: EnChat = {
+  donde: (foco) => camino(codigoDe(foco)).map((c) => nombreDe(c) ?? 'Pueblo'),
   palabras: ['mi municipio', 'mi ciudad', 'mi pueblo', 'mi alcalde', 'mi alcaldesa', 'mi gobernador', 'mi gobernadora', 'alcalde', 'alcaldesa', 'gobernador', 'gobernadora', ...municipios.map((m) => limpiar(m.nombre).trim())],
   responder(q): Respuesta | null {
     if (dice(q, ...DE_OTROS)) return null;

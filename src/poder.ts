@@ -1,6 +1,7 @@
 import { anteriores, ESTADOS, procesos } from './antecedentes';
 import { llega } from './movimiento';
 import { dibujarRetrato, personas, type Aspecto } from './personas';
+import { credito, logo, oficinaDe, oficinas } from './logos';
 import { ruta } from './ruta';
 import { ayudas, cargos, grupos, historia, relaciones, type Cargo, type Grupo, type GrupoId, type Relacion } from './poder.datos';
 
@@ -56,6 +57,18 @@ function acudir(g: Grupo) {
   </ul>` : '';
 }
 
+// El logo identifica a la oficina, no a la persona inventada: por eso va aparte de las caras.
+function lasOficinas(g: Grupo) {
+  const suyas = oficinas.map((o) => ({ ...o, de: o.cargos.map((id) => porId.get(id)).filter((c) => c?.grupo === g.id) })).filter((o) => o.de.length);
+  return suyas.length ? `
+  <h3 class="mt-6 text-lg font-semibold">Los símbolos de estas oficinas</h3>
+  <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3">
+    ${suyas.map((o) => `<li class="tarjeta flex min-w-0 items-center gap-4 p-4">${logo('oficina', o.id, 'h-20 w-28 p-2')}
+      <div class="min-w-0 flex-1"><p class="text-base leading-snug font-semibold text-tinta">${o.nombre}</p>${o.de.length > 1 ? `<p class="text-tinta-2">${o.de.map((c) => c!.oficina).join(', ')}</p>` : ''}
+        <p class="mt-1 text-xs wrap-anywhere text-tinta-3">Logo: ${credito(o)}</p></div></li>`).join('')}
+  </ul>` : '';
+}
+
 const camino = (pasos: string) => `<nav aria-label="Volver" class="mb-4 flex flex-wrap gap-2">${pasos}</nav>`;
 const ATRAS = '<svg viewBox="0 0 16 16" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4 6 8l4 4" /></svg>';
 
@@ -71,8 +84,8 @@ const pantallaGrupo = (g: Grupo) => `
         <span class="block text-tinta-2">${c.cargo} · ${c.oficina}</span>
         <span class="mt-1.5 block text-base text-tinta-2">${c.trabajo}</span></span>${FLECHA}</button></li>`).join('')}
   </ul>
-  ${g.id === 'legislativa' ? recorridoLey() : ''}${acudir(g)}
-  <p class="mt-8 text-xs text-tinta-3">Explicación simplificada de la <a class="enlace" href="http://www.secretariasenado.gov.co/constitucion-politica" target="_blank" rel="noreferrer">Constitución de 1991</a>: faltan entidades y excepciones. Las personas son inventadas.</p>`;
+  ${g.id === 'legislativa' ? recorridoLey() : ''}${acudir(g)}${lasOficinas(g)}
+  <p class="mt-8 text-xs text-tinta-3">Explicación simplificada de la <a class="enlace" href="http://www.secretariasenado.gov.co/constitucion-politica" target="_blank" rel="noreferrer">Constitución de 1991</a>: faltan entidades y excepciones. Las personas son inventadas. Los símbolos son de cada oficina; Melipo no es una página del Estado.</p>`;
 
 function pantallaCargo(c: Cargo) {
   const g = grupos.find((x) => x.id === c.grupo)!;
@@ -93,7 +106,7 @@ function pantallaCargo(c: Cargo) {
     <p class="text-base text-tinta-2">${lugar}</p><p class="text-tinta-3 tabular-nums">${cuando}</p></li>`;
   const anios = (n: number) => `${n} ${n === 1 ? 'año' : 'años'}`;
   const bloque = (titulo: string, contenido: string) => `<section class="tarjeta p-5"><h3 class="text-lg font-semibold">${titulo}</h3>${contenido}</section>`;
-  const casos = procesos[c.id] ?? [];
+  const casos = procesos[c.id] ?? [], suya = oficinaDe(c.id);
   const antecedentes = casos.length
     ? `<p class="mt-2 text-tinta-3">Una investigación no es una condena: nadie es culpable hasta que un juez lo decida.</p>
       <ul class="mt-3 divide-y divide-linea">${casos.map((x) => `<li class="py-3 last:pb-0"><span class="estado" data-estado="${x.estado}">${ESTADOS[x.estado].nombre}</span>
@@ -122,7 +135,7 @@ function pantallaCargo(c: Cargo) {
         ${bloque('Qué estudió', `<ol class="mt-4">${p.estudios.map((e) => puesto(e.titulo, e.lugar, String(e.anio))).join('')}</ol>`)}
       </div>
       <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-        ${bloque('Su trabajo hoy', `<p class="mt-2 text-base text-tinta">${c.trabajo}</p>
+        ${bloque('Su trabajo hoy', `${suya ? `<p class="mt-3 flex items-center gap-3 text-base font-medium text-tinta">${logo('oficina', suya.id, 'h-12 w-18 p-1.5')}<span class="min-w-0">${c.oficina}</span></p>` : ''}<p class="mt-2 text-base text-tinta">${c.trabajo}</p>
           <ul class="mt-3 list-disc space-y-1.5 pl-5 text-base marker:text-tinta-3">${c.tareas.map((t) => `<li>${t}</li>`).join('')}</ul>`)}
         ${bloque('¿Cómo llega al cargo?', `<p class="mt-2 text-base">${c.llega}</p><h3 class="mt-5 text-lg font-semibold">¿Cuánto tiempo dura?</h3><p class="mt-2 text-base">${c.dura}</p>`)}
         ${bloque('Procesos y condenas', antecedentes)}

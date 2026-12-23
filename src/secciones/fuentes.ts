@@ -2,6 +2,7 @@ import { limpiar } from '../asistente';
 import { llega } from '../movimiento';
 import { ruta } from '../ruta';
 import { cabecera, CAMPO, dice, type EnChat, type Ir, type Seccion } from './base';
+import { panelCreditos } from './creditos';
 import { ACTUALIZADO, fuentes, type Fuente } from './fuentes.datos';
 
 type Filtro = 'todo' | Fuente['tipo'];
@@ -56,6 +57,7 @@ export function crear(ir: Ir): Seccion {
       <p data-cuantos class="flex min-h-11 items-center text-base sm:ml-auto" aria-live="polite"></p>
     </div>
     <div data-lista></div>`;
+  el.append(panelCreditos());
   const campo = el.querySelector('input')!;
   const lista = el.querySelector<HTMLElement>('[data-lista]')!;
   function pintar() {

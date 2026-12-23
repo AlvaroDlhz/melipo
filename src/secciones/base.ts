@@ -18,6 +18,8 @@ export interface EnChat {
   palabras: string[];
   /** Recibe la pregunta ya pasada por `limpiar`. null: no es para esta sección. */
   responder: (pregunta: string) => Respuesta | null;
+  /** Los niveles que abre `abrir(foco)`, igual que en la ruta de arriba. Sin esto, la entrada de la sección. */
+  donde?: (foco: string) => string[];
 }
 
 export const dice = (pregunta: string, ...palabras: string[]) => palabras.some((p) => pregunta.includes(limpiar(p)));

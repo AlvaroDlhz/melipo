@@ -125,6 +125,7 @@ const DE_ESTADO: Record<Estado, string[]> = {
 };
 const S_REGLA = '¿Cómo se calcula si una promesa va bien?', S_ATRASADAS = '¿Qué promesas están atrasadas?';
 export const chat: EnChat = {
+  donde: (foco) => CARGOS.filter((c) => c === foco).map((c) => quien(c).persona),
   palabras: ['promesa', 'promesas', 'prometio', 'prometieron', 'prometido', 'prometen', 'cumplio', 'cumplieron', 'cumplido', 'cumplen', 'incumplio', 'incumplieron'],
   responder(q) {
     if (!dice(q, ...chat.palabras)) return null;

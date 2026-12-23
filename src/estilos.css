@@ -101,6 +101,9 @@
 
   .etiqueta { @apply rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
 
+  /* Símbolos: con su color y sin recortar, que cada uno tiene su forma. */
+  .bandera, .escudo { @apply shrink-0 object-contain; }
+
   .retrato { @apply grid shrink-0 place-items-center rounded-full bg-relleno-2 font-semibold text-tinta; }
 
   .portada { background: linear-gradient(90deg, rgb(255 255 255 / 0.05), transparent), repeating-linear-gradient(60deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 14px), var(--color-relleno); }
@@ -122,13 +125,32 @@
   }
   .boton-chat:hover { @apply bg-primario-2; }
   .boton-chat:active { transform: scale(0.97); }
-  .ventana-chat { @apply fixed inset-0 z-20 flex flex-col bg-panel sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(40rem,calc(100dvh-3rem))] sm:w-96 sm:rounded-tarjeta sm:border sm:border-linea-2 sm:shadow-[0_1px_3px_rgb(0_0_0/0.5)]; }
-  .campo-chat { @apply h-11 min-w-0 flex-1 rounded-control border border-linea-2 bg-lienzo px-3 text-base text-tinta placeholder:text-tinta-3; transition: border-color var(--rapida); }
-  .mensaje { @apply flex max-w-full flex-col gap-2 rounded-[12px] bg-relleno px-3.5 py-2.5; }
-  .mensaje.propio { @apply max-w-[85%] self-end bg-primario wrap-anywhere text-sobre-primario; }
+  /* En pantallas anchas ocupa la mitad derecha, de la ruta fija hasta abajo, con el mismo hueco en los bordes. */
+  .ventana-chat { @apply fixed inset-0 z-20 flex flex-col overflow-hidden bg-panel sm:inset-4 sm:rounded-tarjeta sm:border sm:border-linea-2 sm:shadow-[0_8px_32px_rgb(0_0_0/0.5)] lg:top-15 lg:left-auto lg:w-1/2; }
+  .ventana-chat[hidden] { display: none; }
+  .columna-chat { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }
+  .columna-chat[hidden] { display: none; }
+  .accion-chat { @apply flex h-11 shrink-0 items-center gap-2 rounded-control px-3 font-medium text-tinta-3; transition: background var(--rapida), color var(--rapida); }
+  .accion-chat[hidden] { display: none; }
+  .accion-chat:hover { @apply bg-relleno text-tinta; }
+  .escribir-chat { @apply flex items-end gap-2 rounded-[16px] border border-linea-2 bg-lienzo p-1.5 pl-4; transition: border-color var(--rapida); }
+  .escribir-chat:focus-within { border-color: rgb(255 255 255 / 0.36); }
+  .escribir-chat textarea { @apply max-h-32 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base text-tinta outline-none placeholder:text-tinta-3; }
+  .enviar-chat { @apply grid size-11 shrink-0 place-items-center rounded-[11px] bg-primario text-sobre-primario; transition: background var(--rapida), color var(--rapida), transform var(--rapida); }
+  .enviar-chat:hover { @apply bg-primario-2; }
+  .enviar-chat:active { transform: scale(0.97); }
+  .enviar-chat:disabled { @apply cursor-default bg-relleno text-tinta-3; }
+  /* Lo que responde Melipo va suelto, con su logo; lo que escribe la persona, en un globo. */
+  .mensaje { @apply relative flex max-w-full flex-col gap-3 text-base sm:pl-10; }
+  .mensaje:not(.propio)::before { content: ''; background: url('/icono.svg') center / contain no-repeat; @apply absolute top-0 left-0 size-6 max-sm:hidden; }
+  .mensaje.propio { @apply max-w-[80%] self-end rounded-[16px] bg-relleno-2 px-4 py-2.5 wrap-anywhere whitespace-pre-line text-tinta; }
+  .sitio-chat { @apply flex w-full items-center gap-3 px-4 py-3 text-left; }
+  .sitio-ruta { @apply mt-0.5 flex flex-wrap text-sm text-tinta-3; }
+  .sitio-ruta > :not(:last-child)::after { content: '›'; @apply mx-1.5; }
+  .sitio-ruta > :last-child { @apply text-tinta-2; }
   .sugerencia { @apply min-h-9 rounded-control border border-linea-2 px-3 py-1.5 text-left text-tinta-2 pointer-coarse:min-h-11; transition: background var(--rapida), color var(--rapida); }
   .sugerencia:hover { @apply bg-relleno text-tinta; }
-  .escribiendo { @apply flex-row self-start py-3.5; }
+  .escribiendo { @apply min-h-6 flex-row items-center gap-2 self-start; }
   .escribiendo span { @apply size-1.5 rounded-full bg-tinta-3; animation: latir 1s var(--curva) infinite alternate; }
   .escribiendo span:nth-child(2) { animation-delay: 200ms; }
   .escribiendo span:nth-child(3) { animation-delay: 400ms; }
