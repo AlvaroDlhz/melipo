@@ -48,7 +48,7 @@ export function crearPanorama(): HTMLElement {
       </div>
     </div>
 
-    <div class="entra w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
+    <div class="entra w-full px-4 pt-4 pb-8 sm:px-6 lg:px-5">
     <h2 tabindex="-1" class="sr-only">Panorama de Colombia</h2>
     <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
       <div class="flex min-w-0 flex-1 basis-72 items-center gap-3">${bandera('co')}${escudo('co')}<p class="min-w-0 flex-1 text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p></div>

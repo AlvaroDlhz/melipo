@@ -1,7 +1,7 @@
 import { bandera, simbolos } from './simbolos';
 import './estilos.css';
 import type { Destino } from './asistente';
-import { montarChat } from './chat';
+import { crearChat, GLOBO } from './chat';
 import crudo from './datos/colombia.json';
 import { icono } from './iconos';
 import { crearMapa } from './mapa';
@@ -19,7 +19,7 @@ import type { Datos, Departamento, Tema, TemaId } from './tipos';
 const { temas, departamentos, generado } = crudo as Datos;
 /** Vistas de todo el país, sin mapa. */
 const SECCIONES = Object.keys(secciones) as SeccionId[];
-const PAIS = ['panorama', 'poder', ...SECCIONES] as const;
+const PAIS = ['panorama', 'poder', 'chat', ...SECCIONES] as const;
 type Vista = (typeof PAIS)[number] | 'general' | TemaId;
 const esPais = (v: Vista): v is (typeof PAIS)[number] => (PAIS as readonly string[]).includes(v);
 
@@ -57,15 +57,18 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <button id="menu" type="button" aria-expanded="false" aria-controls="vistas" class="boton min-h-11 w-full justify-between lg:hidden"><span></span>
         <svg class="flecha size-4 text-tinta-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></button>
       <nav id="vistas" aria-label="Secciones" class="hidden flex-col divide-y divide-linea pb-4 data-abierto:flex lg:flex lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-0"></nav>
-      <div class="shrink-0 border-t border-linea p-3 max-lg:hidden lg:grid"><a href="https://github.com/sponsors/AlvaroDlhz" target="_blank" rel="noreferrer" aria-label="Apoyar Melipo en GitHub Sponsors" class="boton patrocinar max-lg:hidden">${CORAZON}Sponsor</a></div>
+      <div class="shrink-0 border-t border-linea p-3 max-lg:hidden lg:grid lg:gap-2"><a href="https://github.com/sponsors/AlvaroDlhz" target="_blank" rel="noreferrer" aria-label="Apoyar Melipo en GitHub Sponsors" class="boton patrocinar">${CORAZON}Sponsor</a>
+        <button type="button" data-abrir aria-pressed="false" class="boton boton-chat">${GLOBO}Pregúntale a Melipo</button></div>
     </header>
 
     <main class="min-w-0">
-    <nav aria-label="Dónde estás" class="sticky top-0 z-10 h-11 border-b border-linea bg-panel"><ol id="ruta" class="flex h-full overflow-x-auto px-2 sm:px-4 lg:px-6" style="scrollbar-width:none"></ol></nav>
+    <nav aria-label="Dónde estás" class="sticky top-0 z-10 flex h-11 border-b border-linea bg-panel"><ol id="ruta" class="flex h-full min-w-0 flex-1 overflow-x-auto px-2 sm:px-4 lg:px-6" style="scrollbar-width:none"></ol>
+      <button type="button" data-abrir aria-pressed="false" aria-label="Pregúntale a Melipo" class="flex shrink-0 items-center gap-2 border-l border-linea px-4 font-medium text-tinta active:bg-relleno lg:hidden">${GLOBO}<span class="max-sm:hidden">Pregúntale a Melipo</span></button></nav>
     <div id="panorama"></div>
-    <div id="poder" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>
-    ${SECCIONES.map((id) => `<div id="${id}" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>`).join('')}
-    <div id="departamentos" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
+    <div id="chat" hidden></div>
+    <div id="poder" hidden class="w-full px-4 pt-4 pb-8 sm:px-6 lg:px-5"></div>
+    ${SECCIONES.map((id) => `<div id="${id}" hidden class="w-full px-4 pt-4 pb-8 sm:px-6 lg:px-5"></div>`).join('')}
+    <div id="departamentos" hidden class="w-full px-4 pt-4 pb-8 sm:px-6 lg:px-5">
     <div class="entra grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
       <section>
         <h2 id="titulo" tabindex="-1" class="text-base leading-tight font-semibold outline-none"></h2>
@@ -83,9 +86,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
               <h2 class="text-base font-semibold">Los ${departamentos.length} departamentos, del mejor al peor</h2>
               <p class="mt-1 text-tinta-3">El puntaje va de 0, el peor, a 100, el mejor. Pulsa un departamento para ver más.</p>
             </div>
-            <ol class="min-h-0 flex-1 p-2 pb-20 lg:overflow-y-auto"></ol>
+            <ol class="min-h-0 flex-1 p-2 lg:overflow-y-auto"></ol>
           </div>
-          <div data-detalle hidden class="h-full p-5 pb-20 lg:overflow-y-auto">
+          <div data-detalle hidden class="h-full p-5 lg:overflow-y-auto">
             <button type="button" data-volver class="boton">${ATRAS}Ver todos los departamentos</button>
             <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4"><div data-simbolos class="empty:hidden"></div>
             <div class="min-w-0 flex-1 basis-40"><h2 tabindex="-1" class="text-xl leading-tight font-semibold outline-none"></h2>
@@ -154,7 +157,7 @@ const GRUPOS: [string, [Vista, string][]][] = [
   ['Departamentos', [['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])]],
   ['Los datos', [['fuentes', 'Fuentes']]],
 ];
-const nombres = new Map(GRUPOS.flatMap(([, v]) => v));
+const nombres = new Map<Vista, string>([...GRUPOS.flatMap(([, v]) => v), ['chat', 'Pregúntale a Melipo']]);
 for (const [titulo, vistas] of GRUPOS) {
   const grupo = document.createElement('div');
   grupo.className = 'py-3';
@@ -369,7 +372,11 @@ function entrar(v: Vista) {
   if (elegido) elegido = null;
   pintar();
   scrollTo(0, 0);
-  if (v in secciones) seccion(v as SeccionId).inicio?.();
+  if (v === 'chat') {
+    // En pantallas estrechas el logo y el menú quedan arriba: así cabe entero.
+    scrollTo(0, document.querySelector('main')!.offsetTop);
+    chat.abrir();
+  } else if (v in secciones) seccion(v as SeccionId).inicio?.();
   else ($(esPais(v) ? v : 'departamentos').querySelector<HTMLElement>('h2') ?? menu).focus({ preventScroll: true });
 }
 function pintarMigas() {
@@ -383,6 +390,7 @@ escucharRuta(pintarMigas);
 function pintar() {
   pintarMigas();
   for (const b of $('vistas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
+  for (const b of document.querySelectorAll('[data-abrir]')) b.setAttribute('aria-pressed', String(vista === 'chat'));
   menu.firstElementChild!.textContent = `Menú · ${nombres.get(vista)!}`;
   abrirMenu(false);
   if (vista in secciones) seccion(vista as SeccionId);
@@ -436,9 +444,12 @@ function dondeQueda(destino: Destino): string[] {
   return ['Inicio', nombres.get(v as Vista)!, ...dentro];
 }
 
-pintar();
-montarChat(() => generales, (destino) => {
+const chat = crearChat(() => generales, (destino) => {
   ir(destino);
   // Que en el menú también se vea dónde se llegó.
   document.querySelector(`#vistas [data-vista="${vista}"]`)?.scrollIntoView({ block: 'nearest' });
 }, dondeQueda);
+$('chat').append(chat.el);
+for (const b of document.querySelectorAll('[data-abrir]')) b.addEventListener('click', () => entrar('chat'));
+
+pintar();

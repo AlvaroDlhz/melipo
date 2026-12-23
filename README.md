@@ -35,7 +35,7 @@ Explica en palabras sencillas quién gobierna, quién hace las leyes, quién hac
 
 ## El chat es una simulación
 
-El botón «Pregúntale a Melipo» no usa inteligencia artificial: `src/asistente.ts` busca palabras en la pregunta y responde solo con lo que hay en la web. Si no lo tiene, lo dice. Cada respuesta muestra la ruta del sitio donde está esa información, y al pulsarla te lleva allí.
+El botón «Pregúntale a Melipo» de la barra lateral abre el chat en todo el espacio de contenido. No usa inteligencia artificial: `src/asistente.ts` busca palabras en la pregunta y responde solo con lo que hay en la web. Si no lo tiene, lo dice. Cada respuesta muestra la ruta del sitio donde está esa información, y al pulsarla te lleva allí.
 
 ## Cómo se calcula el puntaje
 
