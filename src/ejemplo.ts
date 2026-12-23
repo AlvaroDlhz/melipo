@@ -54,7 +54,7 @@ export const cifras: Cifra[] = [
     ['vida', 'Esperanza de vida', '', 'años', 1, true, true, 75, 78, 0.4],
     ['pobreza', 'Pobreza monetaria', '', '%', 1, false, true, 38, 30, 2],
     ['desigualdad', 'Desigualdad (Gini)', '', 'de 100', 1, false, true, 53, 50, 0.8],
-    ['homicidios', 'Homicidios', '', 'por 100.000', 1, false, true, 28, 24, 1.5],
+    ['homicidios', 'Homicidios', '', 'por cada 100.000 habitantes', 1, false, true, 28, 24, 1.5],
     ['informalidad', 'Trabajo informal', '', '%', 1, false, true, 62, 55, 1.2],
   ]),
   ...grupo('Servicios y ambiente', [

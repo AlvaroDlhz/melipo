@@ -33,7 +33,7 @@ const chispa = (c: Cifra) => {
 
 /** Cada pestaña con sus cifras; la primera de cada una abre la gráfica. */
 const PESTANAS: { nombre: string; cifras: string[] }[] = [
-  { nombre: 'Resumen', cifras: ['pib', 'inflacion', 'desempleo', 'dolar', 'pobreza'] },
+  { nombre: 'Resumen', cifras: ['pib', 'inflacion', 'desempleo', 'dolar', 'pobreza', 'homicidios'] },
   ...[...new Set(cifras.map((c) => c.grupo))].map((g) => ({ nombre: g, cifras: cifras.filter((c) => c.grupo === g).map((c) => c.id) })),
 ];
 

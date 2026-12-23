@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { limpiar } from '../asistente';
 import { municipios } from './lugares';
-import { chat, comoVa } from './municipio';
+import { chat, comoVa, homicidios } from './municipio';
 import { ASPECTOS, SERVICIOS, servicios } from './municipio.datos';
 
 const di = (q: string) => chat.responder(limpiar(q));
@@ -34,4 +34,10 @@ test('sabe contestar lo que sugiere', () => {
       expect(di(s)).not.toBeNull();
       expect(chat.palabras.some((p) => limpiar(s).includes(` ${p} `))).toBe(true);
     }
+});
+test('homicidios: del país, la región y el departamento, y el municipio usa el de su departamento', () => {
+  expect(homicidios('')).toBeGreaterThan(0);
+  expect(homicidios('insular')).toBeCloseTo(homicidios('88')!);
+  expect(homicidios('44001')).toBe(homicidios('44'));
+  expect(homicidios('caribe')).not.toBeCloseTo(homicidios('')!);
 });

@@ -62,34 +62,40 @@ export function dibujar(d: Dibujo): string {
   // Primero los fijos (la capital) y los más grandes; el que no cabe o pisa a otro no se
   // escribe: se lee al pasar por encima y en la lista.
   const porRotulo = Map.groupBy(d.zonas.filter((z) => z.rotulo), (z) => z.rotulo!);
+  const puntosEn = (d.puntos ?? []).filter((q) => q.principal).map((q) => p(q.en));
   const ocupado: [number, number, number, number][] = [];
   const nombres = [...porRotulo].map(([texto, zs]) => {
     const cs = zs.map((z) => centro(z.forma, p)), area = cs.reduce((t, c) => t + Math.abs(c.area), 0);
     const media = (k: 'x' | 'y') => cs.reduce((t, c) => t + c[k] * Math.abs(c.area), 0) / area;
     return { texto, area, x: media('x'), y: media('y'), cabe: Math.max(...cs.map((c) => c.ancho)), fijo: zs.some((z) => z.fijo) || d.zonas.length <= 6 };
   }).sort((a, b) => Number(b.fijo) - Number(a.fijo) || b.area - a.area).map((n) => {
-    const letra = d.aparte ? 24 : 18, ancho = n.texto.length * letra * 0.56;
+    const letra = 28, ancho = n.texto.length * letra * 0.56;
     if (!n.fijo && ancho > n.cabe * 1.15) return '';
     // Junto a una isla y no encima, que la taparía.
     const alLado = ancho > n.cabe * 2 && d.zonas.length <= 6;
     const x = alLado ? n.x + (n.x < ANCHO / 2 ? 1 : -1) * (n.cabe / 2 + 14 + ancho / 2) : Math.max(ancho / 2 + 4, Math.min(n.x, ANCHO - ancho / 2 - 4));
-    const caja: [number, number, number, number] = [x - ancho / 2, n.y - letra * 0.7, x + ancho / 2, n.y + letra * 0.7];
-    if (ocupado.some((o) => caja[0] < o[2] && caja[2] > o[0] && caja[1] < o[3] && caja[3] > o[1])) return '';
-    ocupado.push(caja);
-    return rotulo(x, n.y + 6, n.texto, letra);
+    // Si una capital cae debajo del nombre, se escribe un poco más abajo o más arriba.
+    for (const y of [n.y, n.y + 26, n.y - 26]) {
+      const caja: [number, number, number, number] = [x - ancho / 2, y - letra * 0.6, x + ancho / 2, y + letra * 0.6];
+      if (ocupado.some((o) => caja[0] < o[2] && caja[2] > o[0] && caja[1] < o[3] && caja[3] > o[1])) continue;
+      if (puntosEn.some(([px, py]) => px > caja[0] - 8 && px < caja[2] + 8 && py > caja[1] - 4 && py < caja[3] + 4)) continue;
+      ocupado.push(caja);
+      return rotulo(x, y + 9, n.texto, letra);
+    }
+    return '';
   });
   const puntos = (d.puntos ?? []).map((q) => {
     const [x, y] = p(q.en);
-    const r = q.actual ? 9 : q.principal ? 7 : 4.5;
-    return `<g data-lugar="${q.codigo}" data-nombre="${seguro(q.nombre)}" class="punto${q.actual ? ' actual' : ''}${q.principal ? ' principal' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="transparent" /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="marca" /></g>`;
+    const r = q.actual ? 13 : q.principal ? 10 : 6.5;
+    return `<g data-lugar="${q.codigo}" data-nombre="${seguro(q.nombre)}" class="punto${q.actual ? ' actual' : ''}${q.principal ? ' principal' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="transparent" /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="marca" /></g>`;
   });
   const destacados = (d.puntos ?? []).filter((q) => q.actual || (q.principal && d.puntos!.filter((o) => o.principal).length === 1)).map((q) => {
     const [x, y] = p(q.en);
     const derecha = x < ANCHO * 0.6;
-    return rotulo(x + (derecha ? 14 : -14), y + 6, q.nombre, 19, derecha ? 'start' : 'end');
+    return rotulo(x + (derecha ? 20 : -20), y + 9, q.nombre, 28, derecha ? 'start' : 'end');
   });
-  const isla = d.aparte && `<rect x="16" y="16" width="104" height="136" rx="6" class="marco-isla" data-lugar="${d.aparte.codigo}" data-nombre="${seguro(d.aparte.nombre)}" />${zona(d.aparte, encajar([d.aparte.forma], [38, 34, 98, 112]))}${rotulo(68, 142, d.aparte.rotulo!, 18)}`;
-  return `<svg viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="${seguro(d.etiqueta)}" class="mapa-niveles mx-auto block h-auto max-h-[74vh] w-full lg:h-full lg:max-h-none">
+  const isla = d.aparte && `<rect x="16" y="16" width="128" height="150" rx="6" class="marco-isla" data-lugar="${d.aparte.codigo}" data-nombre="${seguro(d.aparte.nombre)}" />${zona(d.aparte, encajar([d.aparte.forma], [46, 34, 114, 122]))}${rotulo(80, 155, d.aparte.rotulo!, 26)}`;
+  return `<svg viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="${seguro(d.etiqueta)}" class="mapa-niveles mx-auto block h-auto max-h-[60vh] w-full">
     ${(d.fondo ?? []).map((f) => `<path d="${trazo(f, p)}" fill-rule="evenodd" class="vecino" />`).join('')}
     ${d.zonas.map((z) => zona(z, p)).join('')}${isla ?? ''}${nombres.join('')}${puntos.join('')}${destacados.join('')}</svg>`;
 }

@@ -37,8 +37,9 @@ const bloque = (titulo: string, aviso: string, contenido: string) => `<section c
 interface Opcion { codigo: string; nombre: string; nota?: string; marca?: string }
 const opcion = (o: Opcion) => `<li><button type="button" data-lugar="${o.codigo}" class="fila flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left">
   <span class="min-w-0 flex-1"><span class="block text-base leading-snug font-medium text-tinta">${seguro(o.nombre)}${o.marca ? ` <span class="etiqueta ml-1 whitespace-nowrap">${o.marca}</span>` : ''}</span>${o.nota ? `<span class="block text-tinta-3">${o.nota}</span>` : ''}</span>${FLECHA}</button></li>`;
+/** En dos columnas donde quepan: se lee de lado a lado. */
 const lista = (titulo: string, opciones: Opcion[], corta = false) => `<section class="tarjeta overflow-hidden"><h3 class="border-b border-linea px-5 py-4 text-lg font-semibold">${titulo}</h3>
-  <ul class="overflow-y-auto p-2 ${corta ? 'max-h-72' : 'max-h-[26rem] lg:max-h-[min(38rem,62vh)]'}">${opciones.map(opcion).join('')}</ul></section>`;
+  <ul class="grid content-start overflow-y-auto p-2 @2xl:grid-cols-2 @2xl:gap-x-2 ${corta ? 'max-h-72' : 'max-h-[26rem] lg:max-h-[min(38rem,62vh)]'}">${opciones.map(opcion).join('')}</ul></section>`;
 const deMunicipio = (l: Lugar): Opcion => ({ codigo: l.codigo, nombre: l.nombre, nota: gente(l.poblacion), ...(l.capital ? { marca: 'Capital' } : l.tipo === 'Área no municipalizada' ? { marca: 'Sin alcaldía' } : {}) });
 /** La capital va primero y el resto en orden alfabético. */
 const ordenados = (ls: Lugar[]) => [...ls].sort((a, b) => Number(Boolean(b.capital)) - Number(Boolean(a.capital)) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -87,9 +88,9 @@ function enElMunicipio(codigo: string, g: Geografia): Dibujo | null {
 }
 
 // --- Las pantallas ---
-/** El mapa queda fijo arriba a la izquierda y ocupa todo el alto; lo demás se desplaza a su derecha. */
-const marco = (mapa: string, cabeza: string, alLado: string, debajo = '') => `<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-  <div class="tarjeta relative overflow-hidden p-2 lg:sticky lg:top-15 lg:h-[calc(100dvh-4.75rem)]" data-mapa>${mapa}</div>
+/** El mapa es para orientarse: pequeño y fijo arriba a la izquierda. La información usa el resto. */
+const marco = (mapa: string, cabeza: string, alLado: string, debajo = '') => `<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
+  <div class="tarjeta relative overflow-hidden p-2 max-md:mx-auto max-md:w-full max-md:max-w-64 md:sticky md:top-15" data-mapa>${mapa}</div>
   <div class="@container min-w-0">${cabeza}<div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3" data-lado>${alLado}</div>${debajo}</div></div>`;
 const CARGANDO = '<p class="grid h-full min-h-80 place-items-center text-base text-tinta-3" role="status">Cargando el mapa…</p>';
 const FALLO = '<div class="grid h-full min-h-80 place-items-center p-5 text-center" role="alert"><div><p class="text-base text-tinta">No se pudo cargar el mapa. Revisa tu conexión.</p><button type="button" data-reintentar class="boton mt-4 min-h-11">Intentar de nuevo</button></div></div>';
@@ -101,10 +102,30 @@ const irAlMio = (codigo: string) => {
   const mio = miCodigo();
   return mio && mio !== codigo.slice(0, 5) ? `<button type="button" data-lugar="${mio}" class="boton min-h-11">Ir a mi municipio: ${nombreDe(mio)}</button>` : '';
 };
+const deptosEn = (codigo: string) => {
+  const nivel = nivelDe(codigo);
+  return departamentos.filter((x) => (nivel === 'pais' ? true : nivel === 'region' ? regionDe(codigo)!.deptos.includes(x.codigo) : x.codigo === codigo.slice(0, 2)));
+};
+/** Homicidios por cada 100.000 habitantes de un lugar (de su departamento, si es más pequeño). Dato oficial. */
+export function homicidios(codigo: string): number | null {
+  const ds = deptosEn(codigo).filter((x) => x.valores.seguridad !== null);
+  const gente = ds.reduce((t, x) => t + x.poblacion, 0);
+  return gente ? ds.reduce((t, x) => t + x.valores.seguridad! * x.poblacion, 0) / gente : null;
+}
+const SEGURIDAD = temas.find((t) => t.id === 'seguridad')!;
+function violencia(codigo: string) {
+  const v = homicidios(codigo), pais = homicidios('')!;
+  if (v === null) return '';
+  const frente = !codigo ? '' : Math.abs(v - pais) < 0.05 ? 'Es igual que en todo el país.' : `Es ${v > pais ? 'más' : 'menos'} que en todo el país (${numero(pais, 1)}).`;
+  return `<p class="mt-3 flex flex-wrap items-baseline gap-x-2"><span class="text-3xl leading-none font-semibold text-tinta tabular-nums">${numero(v, 1)}</span><span class="text-base text-tinta">homicidios por cada 100.000 habitantes</span></p>
+    <p class="mt-1 text-tinta-3">En ${SEGURIDAD.anio}. ${frente}</p>`;
+}
+const seguridad = (codigo: string) => `<div class="mt-3">${bloque('Seguridad', 'Dato oficial', `${violencia(codigo)}<button type="button" data-tema="seguridad" class="boton mt-4 min-h-11">Comparar departamentos</button>`)}</div>`;
 const comoEsta = (codigo: string) => {
   const d = comoVa(codigo.slice(0, 2)), nombre = nombreDepto(codigo);
   return bloque(`Cómo está ${nombre}`, codigo.startsWith('11') ? 'Dato oficial' : 'Dato oficial del departamento', `<p class="mt-3 text-base">${d.palabra === null ? `Faltan datos para comparar a ${nombre} con los demás departamentos.` : `Frente a los demás departamentos, <strong class="font-semibold text-tinta">va ${d.palabra}</strong>: puesto ${d.puesto} de ${d.de}. El 1 es el mejor.`}</p>
     ${d.mejor && `<p class="mt-2 text-base">Le va mejor en ${d.mejor}. Le va peor en ${d.peor}.</p>`}
+    <div class="mt-4 border-t border-linea pt-1">${violencia(codigo)}</div>
     <button type="button" data-departamento="${codigo.slice(0, 2)}" class="boton mt-4 min-h-11">Ver ${nombre} completo</button>`);
 };
 
@@ -115,12 +136,12 @@ const pais = () => marco(dibujar(enElPais()), `
     <input id="busca-municipio" type="search" autocomplete="off" placeholder="Por ejemplo: Pasto" class="${CAMPO}" /></div>
     <p data-cuantos aria-live="polite" class="text-base text-tinta-3 empty:hidden"></p><div data-resultados class="empty:hidden"></div>
     <div data-niveles>${lista('Las 6 regiones', regiones.map((r) => ({ codigo: r.id, nombre: r.nombre, nota: `${r.que} ${r.deptos.length === 1 ? '1 departamento' : `${r.deptos.length} departamentos`}.` })))}</div>`,
-  '<p class="mt-4 max-w-prose text-base text-tinta-3">Para que sea fácil, cada departamento está completo en una sola región. En realidad, algunos tienen partes en dos o más.</p>');
+  '<p class="mt-4 max-w-prose text-base text-tinta-3">Para que sea fácil, cada departamento está completo en una sola región. En realidad, algunos tienen partes en dos o más.</p>' + seguridad(''));
 
 const region = (r: Region) => marco(dibujar(enLaRegion(r)), `
   <nav aria-label="Volver" class="mb-6 flex flex-wrap gap-2">${subir(r.id)}</nav>
   <div>${cabecera(`Región ${r.nombre}`, `${r.que} Tiene ${gente(habitantes(r.id))}. Pulsa un departamento${r.id === 'insular' ? '' : ' o un punto, que es su capital'}.`, false)}</div>`,
-  lista(r.deptos.length === 1 ? 'Su departamento' : `Sus ${r.deptos.length} departamentos`, r.deptos.map((c) => ({ codigo: c, nombre: nombreDepto(c), nota: `${c === '11' ? 'Capital de Colombia' : `Capital: ${c === '25' ? 'Bogotá' : nombreDe(`${c}001`)}`} · ${gente(habitantes(c))}` })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))));
+  lista(r.deptos.length === 1 ? 'Su departamento' : `Sus ${r.deptos.length} departamentos`, r.deptos.map((c) => ({ codigo: c, nombre: nombreDepto(c), nota: `${c === '11' ? 'Capital de Colombia' : `Capital: ${c === '25' ? 'Bogotá' : nombreDe(`${c}001`)}`} · ${gente(habitantes(c))}` })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))), seguridad(r.id));
 
 function departamento(codigo: string) {
   const ls = enDepartamento(codigo);
@@ -266,8 +287,9 @@ export function crear(ir: Ir): Seccion {
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement | SVGElement>('button, [data-lugar]');
     if (!b) return;
-    const { lugar: destino, elegir, cargo, departamento, vista } = b.dataset;
+    const { lugar: destino, elegir, cargo, departamento, vista, tema } = b.dataset;
     if (destino !== undefined) ver(destino, b.dataset.atras === undefined ? 1 : -1);
+    else if (tema) ir({ vista: tema });
     else if (cargo) ir({ cargo });
     else if (departamento) ir({ vista: 'general', departamento });
     else if (vista) ir({ vista, foco: conDatos(actual)!.id });
