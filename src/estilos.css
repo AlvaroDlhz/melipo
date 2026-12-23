@@ -35,6 +35,8 @@
 
 :root {
   color-scheme: dark;
+  /* Lo que se lleva a la vista queda por debajo de la ruta fija. */
+  scroll-padding-top: 3.75rem;
   interpolate-size: allow-keywords;
   --d-rapida: 130ms;
   --d-base: 190ms;
@@ -67,9 +69,10 @@
   .boton[aria-pressed='true'] { @apply border-transparent bg-primario text-sobre-primario; }
   .boton[aria-pressed='true']:hover { @apply bg-primario-2; }
 
-  /* Los temas: botones en fila en pantallas estrechas, barra lateral en las anchas. */
+  .boton[aria-expanded='true'] .flecha { transform: rotate(180deg); }
+  /* Las secciones: botones en dos columnas en pantallas estrechas, barra lateral en las anchas. */
   @media (width >= 64rem) {
-    .tema { @apply w-full justify-start border-transparent bg-transparent px-2 text-tinta-3; }
+    .tema { @apply min-h-8 w-full justify-start border-transparent bg-transparent px-2 text-tinta-3; }
     .tema:hover { @apply border-transparent bg-relleno text-tinta; }
     .tema:active { transform: none; @apply bg-relleno-2; }
     .tema[aria-pressed='true'], .tema[aria-pressed='true']:hover { @apply bg-relleno text-tinta; border-color: rgb(255 255 255 / 0.36); }
@@ -82,6 +85,19 @@
   .pestana[aria-selected='true'] { @apply text-tinta; }
   .pestana:focus-visible { outline-offset: -2px; }
   .marca-pestana { @apply absolute bottom-0 left-0 h-0.5 bg-tinta; transition: transform var(--d-lenta) var(--curva), width var(--d-lenta) var(--curva); }
+
+  /* La ruta: siempre arriba, como en un explorador de archivos. */
+  .miga { @apply flex h-full max-w-64 shrink-0 items-center text-tinta-3; }
+  .miga + .miga::before { content: '›'; @apply px-0.5 text-tinta-3; }
+  .miga > * { @apply truncate rounded-control px-2 py-1.5 font-medium; }
+  .miga > button { @apply pointer-coarse:h-full; transition: color var(--rapida), background var(--rapida); }
+  .miga > button:hover { @apply bg-relleno text-tinta; }
+  .miga > button:focus-visible { outline-offset: -2px; }
+  .miga > span { @apply text-tinta; }
+
+  /* El rosa de GitHub Sponsors: el único color de la web, para que se reconozca. */
+  .corazon { color: #db61a2; transition: transform var(--rapida); }
+  .patrocinar:hover .corazon { transform: scale(1.1); }
 
   .etiqueta { @apply rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
 
@@ -96,9 +112,9 @@
 
   /* Lo grave se distingue por el relleno, y siempre con su texto. */
   .estado { @apply inline-block rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
-  .estado[data-estado='abierto'] { @apply border-dashed border-tinta-3 text-tinta; }
-  .estado[data-estado='sancion'] { @apply border-transparent bg-relleno-2 text-tinta; }
-  .estado[data-estado='condena'] { @apply border-transparent bg-primario text-sobre-primario; }
+  .estado:is([data-estado='abierto'], [data-estado='linea']) { @apply border-dashed border-tinta-3 text-tinta; }
+  .estado:is([data-estado='sancion'], [data-estado='medio']) { @apply border-transparent bg-relleno-2 text-tinta; }
+  .estado:is([data-estado='condena'], [data-estado='fuerte']) { @apply border-transparent bg-primario text-sobre-primario; }
 
   .boton-chat {
     @apply fixed right-4 bottom-4 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-primario px-5 font-medium text-sobre-primario shadow-[0_1px_3px_rgb(0_0_0/0.5)] max-sm:w-12 max-sm:justify-center max-sm:px-0 sm:right-6 sm:bottom-6;

@@ -7,12 +7,13 @@ import { cifras, ULTIMO_ANIO } from './ejemplo';
 import { personas } from './personas';
 import { ayudas, cargos, grupos, relaciones, type Cargo } from './poder.datos';
 import { normalizar, puestos } from './puntaje';
+import type { EnChat } from './secciones/base';
 import type { Datos, Departamento, Tema, TemaId } from './tipos';
 
 const { temas, departamentos } = crudo as Datos;
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
 
-export type Destino = { vista: string; departamento?: string } | { cargo: string };
+export type Destino = { vista: string; departamento?: string; foco?: string } | { cargo: string };
 export interface Respuesta {
   texto: string[];
   filas?: [izquierda: string, derecha: string][];
@@ -209,9 +210,17 @@ function deCargo(c: Cargo, q: string, conDepto: boolean): Respuesta {
   };
 }
 
+let secciones: EnChat[] = [];
+/** Las secciones se conectan desde fuera para que este archivo no dependa de ellas. */
+export const conectar = (s: EnChat[]) => { secciones = s; };
+
 /** Contesta con lo que hay en Melipo y actualiza el contexto. */
 export function responder(pregunta: string, generales: Map<string, number | null>, contexto: Contexto = {}): Respuesta {
   const q = limpiar(pregunta);
+  for (const s of secciones) {
+    const r = dice(q, ...s.palabras.map((p) => limpiar(p).trim())) ? s.responder(q) : null;
+    if (r) return r;
+  }
   const deptos = buscarDeptos(q);
   let temaId = buscar(q, DE_TEMA);
   let cargoId = buscarCargo(q);

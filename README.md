@@ -53,3 +53,7 @@ Límites que conviene conocer:
 ## Licencia
 
 El código usa la licencia MIT. Los datos pertenecen a las entidades que los publican.
+
+## Secciones de ejemplo
+
+Presupuesto, Contratos, Regalías, Elecciones, Promesas y resultados, Reportes y propuestas y los servicios de Mi municipio usan datos **inventados**; la sección Fuentes dice qué es oficial y qué no. Cada una vive en `src/secciones/<nombre>.ts` y sus datos en `<nombre>.datos.ts`. Lo que alguien escribe en Reportes y propuestas se queda en su navegador: no se envía a ninguna parte.

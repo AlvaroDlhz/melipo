@@ -1,6 +1,7 @@
 import { anteriores, ESTADOS, procesos } from './antecedentes';
 import { llega } from './movimiento';
 import { dibujarRetrato, personas, type Aspecto } from './personas';
+import { ruta } from './ruta';
 import { ayudas, cargos, grupos, historia, relaciones, type Cargo, type Grupo, type GrupoId, type Relacion } from './poder.datos';
 
 // Una cosa a la vez: primero qué hace cada grupo, luego sus personas y al
@@ -132,30 +133,35 @@ function pantallaCargo(c: Cargo) {
 export function crearPoder(): { el: HTMLElement; abrirCargo: (id: string) => void; reiniciar: () => void } {
   const el = document.createElement('section');
   el.className = 'entra mx-auto max-w-6xl';
-  el.innerHTML = inicio();
+  function ver(donde: { grupo?: string; cargo?: string }) {
+    const c = donde.cargo ? porId.get(donde.cargo)! : undefined;
+    const g = grupos.find((x) => x.id === (c?.grupo ?? donde.grupo));
+    el.innerHTML = c ? pantallaCargo(c) : g ? pantallaGrupo(g) : inicio();
+    ruta('poder', [
+      ...(g ? [{ texto: g.hace, abrir: () => ir({ grupo: g.id }, -1) }] : []),
+      ...(c ? [{ texto: c.persona, abrir: () => {} }] : []),
+    ]);
+  }
+  /** Cada paso es como una página nueva: empieza arriba y con el foco en su título. */
+  function ir(donde: Parameters<typeof ver>[0], desde: 1 | -1) {
+    ver(donde);
+    el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
+    for (const x of el.children) llega(x, desde);
+  }
+  ver({});
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
     if (!b) return;
-    const { grupo, cargo } = b.dataset;
-    if (cargo) el.innerHTML = pantallaCargo(porId.get(cargo)!);
-    else if (grupo) el.innerHTML = pantallaGrupo(grupos.find((g) => g.id === grupo)!);
-    else el.innerHTML = inicio();
-    // Cada paso es como una página nueva: empieza arriba y con el foco en su título.
-    el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
-    if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
     // Avanzar llega desde abajo; volver, desde arriba.
-    const vuelve = b.closest('nav') !== null;
-    for (const x of el.children) llega(x, vuelve ? -1 : 1);
+    ir(b.dataset, b.closest('nav') ? -1 : 1);
   });
   return {
     el,
-    reiniciar: () => { el.innerHTML = inicio(); },
+    reiniciar: () => ver({}),
     abrirCargo(id) {
-      el.innerHTML = pantallaCargo(porId.get(id)!);
-      el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+      ir({ cargo: id }, 1);
       scrollTo(0, 0);
-      if (el.getBoundingClientRect().top > innerHeight / 2) el.scrollIntoView();
-      for (const x of el.children) llega(x, 1);
     },
   };
 }

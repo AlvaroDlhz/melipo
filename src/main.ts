@@ -1,4 +1,5 @@
 import './estilos.css';
+import type { Destino } from './asistente';
 import { montarChat } from './chat';
 import crudo from './datos/colombia.json';
 import { crearMapa } from './mapa';
@@ -6,11 +7,15 @@ import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento'
 import { crearPanorama } from './panorama';
 import { crearPoder } from './poder';
 import { general, normalizar, puestos, type Pesos } from './puntaje';
+import { escucharRuta, pasosDe, pintarRuta, type Paso } from './ruta';
+import type { Seccion } from './secciones/base';
+import { secciones, type SeccionId } from './secciones/indice';
 import type { Datos, Tema, TemaId } from './tipos';
 
 const { temas, departamentos, generado } = crudo as Datos;
 /** Vistas de todo el país, sin mapa. */
-const PAIS = ['panorama', 'poder'] as const;
+const SECCIONES = Object.keys(secciones) as SeccionId[];
+const PAIS = ['panorama', 'poder', ...SECCIONES] as const;
 type Vista = (typeof PAIS)[number] | 'general' | TemaId;
 const esPais = (v: Vista): v is (typeof PAIS)[number] => (PAIS as readonly string[]).includes(v);
 
@@ -35,24 +40,31 @@ const puntajes = () =>
     ? new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]))
     : porTema.get(vista)!;
 
+// El corazón de GitHub Sponsors (Octicons, licencia MIT).
+const CORAZON = '<svg viewBox="0 0 16 16" class="corazon size-4" fill="currentColor" aria-hidden="true"><path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>';
+
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-    <header class="flex flex-col gap-4 px-4 pt-6 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-linea lg:bg-panel lg:px-3 lg:py-5">
+    <header class="flex flex-col gap-4 px-4 pt-6 pb-3 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-linea lg:bg-panel lg:px-3 lg:py-5">
       <div class="flex items-center gap-2.5 lg:px-2">
         <img src="./icono.svg" alt="" class="size-8" />
         <h1 class="text-xl leading-tight font-semibold tracking-tight">Melipo</h1>
       </div>
-      <p class="max-w-md text-tinta-3 lg:order-last lg:mt-auto lg:px-2 lg:text-xs">Nueve temas con datos oficiales. El puntaje compara a los departamentos entre sí: 100 es de los mejores del país, no una meta cumplida.</p>
-      <nav id="vistas" aria-label="Vistas" class="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0"></nav>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="vistas" class="boton min-h-11 w-full justify-between lg:hidden"><span></span>
+        <svg class="flecha size-4 text-tinta-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></button>
+      <nav id="vistas" aria-label="Secciones" class="hidden flex-col gap-5 pb-4 data-abierto:flex lg:flex lg:gap-4 lg:pb-0"></nav>
+      <a href="https://github.com/sponsors/AlvaroDlhz" target="_blank" rel="noreferrer" aria-label="Apoyar Melipo en GitHub Sponsors" class="boton patrocinar max-lg:hidden lg:mt-auto">${CORAZON}Sponsor</a>
     </header>
 
     <main class="min-w-0">
+    <nav aria-label="Dónde estás" class="sticky top-0 z-10 h-11 border-b border-linea bg-panel"><ol id="ruta" class="flex h-full overflow-x-auto px-2 sm:px-4 lg:px-6" style="scrollbar-width:none"></ol></nav>
     <div id="panorama"></div>
-    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>
-    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-24 sm:px-6 lg:px-8 lg:pt-6">
+    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>
+    ${SECCIONES.map((id) => `<div id="${id}" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6"></div>`).join('')}
+    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6">
     <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section>
-        <h2 id="titulo" class="text-xl leading-tight font-semibold"></h2>
+        <h2 id="titulo" tabindex="-1" class="outline-none text-xl leading-tight font-semibold"></h2>
         <p id="explicacion" class="mt-2 max-w-prose text-tinta-3"></p>
         <div id="leyenda" class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-tinta-3">
           <span class="flex items-center gap-2">Peor <span class="flex gap-0.5">${COLORES.map((c) => `<span class="h-3 w-8 first:rounded-l-[3px] last:rounded-r-[3px]" style="background:${c}"></span>`).join('')}</span> Mejor</span>
@@ -120,20 +132,62 @@ $('panorama').append(crearPanorama());
 const poder = crearPoder();
 $('poder').append(poder.el);
 
-const vistas: [Vista, string][] = [['panorama', 'Panorama'], ['poder', 'Ramas del poder'], ['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
-for (const [id, nombre] of vistas) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = nombre;
-  b.dataset.vista = id;
-  b.className = 'boton tema';
-  b.addEventListener('click', () => {
-    // Solo entre temas del mapa se conserva la posición: lo demás empieza por arriba.
-    if (id !== vista && (esPais(vista) || esPais(id))) scrollTo(0, 0);
-    vista = id;
-    pintar();
-  });
-  $('vistas').append(b);
+const menu = $('menu');
+const abrirMenu = (abierto: boolean) => {
+  menu.setAttribute('aria-expanded', String(abierto));
+  $('vistas').toggleAttribute('data-abierto', abierto);
+};
+menu.addEventListener('click', () => abrirMenu(menu.getAttribute('aria-expanded') !== 'true'));
+
+const GRUPOS: [string, [Vista, string][]][] = [
+  ['El país', [['panorama', 'Panorama'], ['municipio', 'Mi municipio'], ['poder', 'Ramas del poder']]],
+  ['El dinero público', [['presupuesto', 'Presupuesto'], ['contratos', 'Contratos'], ['regalias', 'Regalías']]],
+  ['La política', [['elecciones', 'Elecciones'], ['promesas', 'Promesas y resultados']]],
+  ['Participa', [['participa', 'Reportes y propuestas']]],
+  ['Departamentos', [['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])]],
+  ['Los datos', [['fuentes', 'Fuentes']]],
+];
+const nombres = new Map(GRUPOS.flatMap(([, v]) => v));
+for (const [titulo, vistas] of GRUPOS) {
+  const grupo = document.createElement('div');
+  grupo.innerHTML = `<h2 class="px-2 pb-1 text-xs font-medium tracking-normal text-tinta-3">${titulo}</h2><div class="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-0"></div>`;
+  for (const [id, nombre] of vistas) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = nombre;
+    b.dataset.vista = id;
+    b.className = 'boton tema max-lg:min-h-11 max-lg:px-2';
+    b.addEventListener('click', () => {
+      // Solo entre temas del mapa se conserva la posición: lo demás empieza por arriba.
+      if (id !== vista && (esPais(vista) || esPais(id))) scrollTo(0, 0);
+      // Desde el menú, las ramas empiezan por sus tarjetas; lo demás, solo si ya estaba abierto.
+      if (id === 'poder') poder.reiniciar();
+      else if (id === vista && id in secciones) seccion(id as SeccionId).inicio?.();
+      vista = id;
+      pintar();
+      // Al cerrarse el menú, este botón desaparece: el foco vuelve a quien lo abrió.
+      if (menu.offsetParent) menu.focus();
+    });
+    grupo.lastElementChild!.append(b);
+  }
+  $('vistas').append(grupo);
+}
+
+const apoyo = document.querySelector('.patrocinar')!.cloneNode(true) as HTMLElement;
+apoyo.classList.remove('max-lg:hidden', 'lg:mt-auto');
+apoyo.classList.add('lg:hidden', 'min-h-11');
+$('vistas').append(apoyo);
+
+// Cada sección se crea la primera vez que se abre.
+const creadas = new Map<SeccionId, Seccion>();
+function seccion(id: SeccionId): Seccion {
+  let s = creadas.get(id);
+  if (!s) {
+    s = secciones[id].crear(ir);
+    creadas.set(id, s);
+    $(id).append(s.el);
+  }
+  return s;
 }
 
 for (const t of temas) {
@@ -272,8 +326,30 @@ function mostrar(detalle: boolean) {
   void viene.offsetWidth;
 }
 
+/** Entra en una vista desde la ruta, por su pantalla de entrada. */
+function entrar(v: Vista) {
+  vista = v;
+  if (v === 'poder') poder.reiniciar();
+  if (elegido) elegido = null;
+  pintar();
+  scrollTo(0, 0);
+  if (v in secciones) seccion(v as SeccionId).inicio?.();
+  else ($(esPais(v) ? v : 'departamentos').querySelector<HTMLElement>('h2') ?? menu).focus({ preventScroll: true });
+}
+function pintarMigas() {
+  const pasos: Paso[] = [{ texto: 'Inicio', abrir: () => entrar('panorama') }];
+  if (vista !== 'panorama') pasos.push({ texto: nombres.get(vista)!, abrir: () => entrar(vista) });
+  pasos.push(...(esPais(vista) ? pasosDe(vista) : elegido ? [{ texto: porCodigo.get(elegido)!.nombre, abrir: () => {} }] : []));
+  pintarRuta($('ruta'), pasos);
+}
+escucharRuta(pintarMigas);
+
 function pintar() {
+  pintarMigas();
   for (const b of $('vistas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
+  menu.firstElementChild!.textContent = `Menú · ${nombres.get(vista)!}`;
+  abrirMenu(false);
+  if (vista in secciones) seccion(vista as SeccionId);
   for (const v of PAIS) $(v).hidden = vista !== v;
   $('departamentos').hidden = esPais(vista);
   const t = temaActual();
@@ -295,19 +371,21 @@ function pintar() {
   }
 }
 
-pintar();
-
-montarChat(
-  () => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])),
-  (destino) => {
-    if ('cargo' in destino) {
-      vista = 'poder';
-      pintar();
-      return poder.abrirCargo(destino.cargo);
-    }
-    vista = destino.vista as Vista;
-    if (destino.departamento) return elegir(destino.departamento);
+function ir(destino: Destino) {
+  if ('cargo' in destino) {
+    vista = 'poder';
     pintar();
-    scrollTo(0, 0);
-  },
-);
+    return poder.abrirCargo(destino.cargo);
+  }
+  vista = destino.vista as Vista;
+  if (destino.departamento) return elegir(destino.departamento);
+  pintar();
+  scrollTo(0, 0);
+  if (!(vista in secciones)) return;
+  const s = seccion(vista as SeccionId);
+  if (destino.foco) s.abrir?.(destino.foco);
+  else s.el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+}
+
+pintar();
+montarChat(() => new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)])), ir);
