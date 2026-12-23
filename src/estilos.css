@@ -77,6 +77,12 @@
 
   .tarjeta { @apply rounded-tarjeta border border-linea bg-panel; }
 
+  .pestana { @apply min-h-10 shrink-0 rounded-t-control px-3 font-medium whitespace-nowrap text-tinta-3 pointer-coarse:min-h-11; transition: color var(--rapida), background var(--rapida); }
+  .pestana:hover { @apply bg-panel text-tinta; }
+  .pestana[aria-selected='true'] { @apply text-tinta; }
+  .pestana:focus-visible { outline-offset: -2px; }
+  .marca-pestana { @apply absolute -bottom-px left-0 h-0.5 bg-tinta; transition: transform var(--d-lenta) var(--curva), width var(--d-lenta) var(--curva); }
+
   .ficha { @apply rounded-tarjeta border border-linea bg-panel; transition: background var(--rapida), border-color var(--rapida); }
   .ficha:hover { @apply border-linea-2 bg-[#181818]; }
   .ficha:active { @apply bg-relleno; }

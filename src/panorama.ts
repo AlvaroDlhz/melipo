@@ -1,5 +1,5 @@
 import { cifras, sectores, ULTIMO_ANIO, type Cifra } from './ejemplo';
-import { cambiar, descubre, reducido } from './movimiento';
+import { cambiar, descubre, llega, reducido } from './movimiento';
 
 const numero = (v: number, d: number) => v.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
 const completo = (c: Cifra, v: number) => `${c.prefijo}${numero(v, c.decimales)} ${c.unidad}`;
@@ -31,19 +31,32 @@ const chispa = (c: Cifra) => {
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="mt-3 h-8 w-full overflow-visible text-adorno" aria-hidden="true"><path class="linea" d="${trazo(c.serie, min, max)}" /></svg>`;
 };
 
+/** Cada pestaña con sus cifras; la primera de cada una abre la gráfica. */
+const PESTANAS: { nombre: string; cifras: string[] }[] = [
+  { nombre: 'Resumen', cifras: ['pib', 'inflacion', 'desempleo', 'dolar', 'pobreza'] },
+  ...[...new Set(cifras.map((c) => c.grupo))].map((g) => ({ nombre: g, cifras: cifras.filter((c) => c.grupo === g).map((c) => c.id) })),
+];
+
 export function crearPanorama(): HTMLElement {
   const el = document.createElement('section');
   el.className = 'entra';
-  const grupos = [...new Set(cifras.map((c) => c.grupo))];
   el.innerHTML = `
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h2 class="text-xl leading-tight font-semibold">Panorama de Colombia</h2>
       <span class="rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2">Datos de ejemplo</span>
     </div>
-    <p class="mt-2 max-w-prose text-tinta-3">Todo el país en una sola vista. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p>
+    <p class="mt-2 max-w-prose text-tinta-3">Cómo está el país, por secciones. Estas cifras son inventadas para probar el diseño; las oficiales vendrán después.</p>
 
-    <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <div data-tarjeta class="tarjeta scroll-mt-4 p-4 sm:p-5">
+    <div class="-mx-4 mt-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Secciones del panorama" class="relative flex w-max min-w-full gap-1 border-b border-linea-2">
+        ${PESTANAS.map((p, i) => `<button type="button" role="tab" id="pestana-${i}" aria-controls="seccion" class="pestana">${p.nombre}</button>`).join('')}
+        <span data-marca class="marca-pestana"></span>
+      </div>
+    </div>
+
+    <div id="seccion" role="tabpanel">
+    <div class="mt-5 flex flex-col gap-4 xl:flex-row">
+      <div data-tarjeta class="tarjeta min-w-0 flex-1 scroll-mt-4 p-4 sm:p-5">
         <h3 data-nombre class="text-tinta-3"></h3>
         <p class="mt-1 flex flex-wrap items-baseline gap-x-2"><span data-valor class="text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-unidad class="text-base text-tinta-2"></span></p>
         <p data-cambio class="mt-2 text-tinta-3"></p>
@@ -53,7 +66,7 @@ export function crearPanorama(): HTMLElement {
           <div data-anios class="relative col-start-2 mt-2 h-4"></div>
         </div>
       </div>
-      <div class="tarjeta p-4 sm:p-5">
+      <div data-sectores class="tarjeta p-4 sm:p-5 xl:w-88">
         <h3 class="text-base font-semibold">De dónde sale el PIB</h3>
         <ul class="mt-4 space-y-4">
           ${sectores.map((s) => `<li><span class="flex justify-between gap-4"><span>${s.nombre}</span><span class="font-medium text-tinta tabular-nums">${s.valor} %</span></span>
@@ -62,16 +75,16 @@ export function crearPanorama(): HTMLElement {
       </div>
     </div>
 
-    ${grupos.map((g) => `<h3 class="mt-8 text-base font-semibold">${g}</h3>
-      <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
-        ${cifras.filter((c) => c.grupo === g).map((c) => `<button type="button" data-cifra="${c.id}" class="ficha flex flex-col p-3 text-left sm:p-4">
-          <span class="text-tinta-3">${c.nombre}</span>
-          <span class="mt-1 text-xl leading-tight font-semibold tracking-tight text-tinta tabular-nums">${c.prefijo}${numero(c.serie.at(-1)!, c.decimales)}${c.unidad === '%' ? ' %' : ''}</span>
-          <span class="text-xs text-tinta-3">${c.unidad === '%' ? '' : c.unidad}</span>
-          <span class="mt-auto pt-1 text-xs text-tinta-2">${cambio(c)}</span>
-          ${chispa(c)}
-        </button>`).join('')}
-      </div>`).join('')}`;
+    <div data-fichas class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+      ${cifras.map((c) => `<button type="button" data-cifra="${c.id}" class="ficha flex flex-col p-3 text-left sm:p-4">
+        <span class="text-tinta-3">${c.nombre}</span>
+        <span class="mt-1 text-xl leading-tight font-semibold tracking-tight text-tinta tabular-nums">${c.prefijo}${numero(c.serie.at(-1)!, c.decimales)}${c.unidad === '%' ? ' %' : ''}</span>
+        <span class="text-xs text-tinta-3">${c.unidad === '%' ? '' : c.unidad}</span>
+        <span class="mt-auto pt-1 text-xs text-tinta-2">${cambio(c)}</span>
+        ${chispa(c)}
+      </button>`).join('')}
+    </div>
+    </div>`;
 
   const q = (s: string) => el.querySelector<HTMLElement>(s)!;
   const [tarjeta, grafica, eje, anios] = [q('[data-tarjeta]'), q('[data-grafica]'), q('[data-eje]'), q('[data-anios]')];
@@ -125,13 +138,51 @@ export function crearPanorama(): HTMLElement {
     for (const b of el.querySelectorAll<HTMLElement>('[data-cifra]')) b.setAttribute('aria-pressed', String(b.dataset.cifra === id));
   }
 
+  const pestanas = [...el.querySelectorAll<HTMLElement>('[role=tab]')];
+  const seccion = q('#seccion'), marca = q('[data-marca]');
+  // Cada pestaña recuerda la cifra que se estaba mirando.
+  const recordada = PESTANAS.map((p) => p.cifras[0]!);
+  let abierta = -1;
+  const subrayar = () => {
+    marca.style.width = `${pestanas[abierta]!.offsetWidth}px`;
+    marca.style.transform = `translateX(${pestanas[abierta]!.offsetLeft}px)`;
+  };
+  function abrir(i: number) {
+    if (i === abierta) return;
+    const primera = abierta < 0;
+    abierta = i;
+    pestanas.forEach((b, n) => {
+      b.setAttribute('aria-selected', String(n === i));
+      b.tabIndex = n === i ? 0 : -1;
+    });
+    seccion.setAttribute('aria-labelledby', `pestana-${i}`);
+    subrayar();
+    for (const f of el.querySelectorAll<HTMLElement>('[data-cifra]')) f.hidden = !PESTANAS[i]!.cifras.includes(f.dataset.cifra!);
+    q('[data-sectores]').hidden = PESTANAS[i]!.nombre !== 'Economía';
+    elegir(recordada[i]!);
+    if (!primera) llega(q('[data-fichas]'), 1);
+  }
+  pestanas.forEach((b, i) => b.addEventListener('click', () => abrir(i)));
+  q('[role=tablist]').addEventListener('keydown', (e) => {
+    const n = pestanas.length;
+    const i = { ArrowRight: (abierta + 1) % n, ArrowLeft: (abierta + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (i === undefined) return;
+    e.preventDefault();
+    abrir(i);
+    pestanas[i]!.focus();
+  });
+  // Mide de nuevo al mostrarse, al cargar la letra o al cambiar el ancho.
+  const medidor = new ResizeObserver(subrayar);
+  for (const b of pestanas) medidor.observe(b);
+
   el.addEventListener('click', (e) => {
     const id = (e.target as Element).closest<HTMLElement>('[data-cifra]')?.dataset.cifra;
     if (!id) return;
+    recordada[abierta] = id;
     elegir(id);
     // La gráfica está arriba: si no se ve, se sube hasta ella.
     if (tarjeta.getBoundingClientRect().top < 0) tarjeta.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth' });
   });
-  elegir(actual.id);
+  abrir(0);
   return el;
 }
