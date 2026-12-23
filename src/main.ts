@@ -9,11 +9,12 @@ import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento'
 import { crearPanorama } from './panorama';
 import { crearPoder } from './poder';
 import { cargos, grupos } from './poder.datos';
-import { general, normalizar, puestos } from './puntaje';
+import { cuantil, general, normalizar, puestos, puestosDe } from './puntaje';
 import { escucharRuta, pasosDe, pintarRuta, type Paso } from './ruta';
-import type { Seccion } from './secciones/base';
+import { ATRAS, FLECHA, type Seccion } from './secciones/base';
 import { secciones, type SeccionId } from './secciones/indice';
-import type { Datos, Tema, TemaId } from './tipos';
+import { regionDe } from './secciones/territorio';
+import type { Datos, Departamento, Tema, TemaId } from './tipos';
 
 const { temas, departamentos, generado } = crudo as Datos;
 /** Vistas de todo el país, sin mapa. */
@@ -24,6 +25,7 @@ const esPais = (v: Vista): v is (typeof PAIS)[number] => (PAIS as readonly strin
 
 const porCodigo = new Map(departamentos.map((d) => [d.codigo, d]));
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
+const lugares = new Map(temas.map((t) => [t.id, puestosDe(t, departamentos)]));
 const generales = new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema)]));
 const COLORES = [1, 2, 3, 4, 5].map((n) => `var(--color-escala-${n})`);
 
@@ -64,7 +66,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div id="poder" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>
     ${SECCIONES.map((id) => `<div id="${id}" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5"></div>`).join('')}
     <div id="departamentos" hidden class="w-full px-4 pt-4 pb-24 sm:px-6 lg:px-5">
-    <div class="entra grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]">
+    <div class="entra grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
       <section>
         <h2 id="titulo" tabindex="-1" class="text-base leading-tight font-semibold outline-none"></h2>
         <p id="explicacion" class="mt-1 text-tinta-3"></p>
@@ -74,20 +76,31 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </div>
         <div id="mapa" class="mt-4"></div>
       </section>
-      <aside class="space-y-4">
-        <div id="panel" class="tarjeta relative overflow-clip">
-          <div data-lista class="p-4">
-            <h2 class="text-base font-semibold">Todos los departamentos</h2>
-            <p class="mt-1 text-tinta-3">Elige uno aquí o en el mapa para ver su detalle.</p>
-            <ol class="-mx-2 mt-3 lg:max-2xl:max-h-[60vh] lg:max-2xl:overflow-y-auto 2xl:grid 2xl:grid-flow-col 2xl:grid-cols-2 2xl:grid-rows-[repeat(17,auto)] 2xl:gap-x-3"></ol>
+      <aside>
+        <div id="panel" class="tarjeta @container relative overflow-clip lg:sticky lg:top-15 lg:h-[calc(100dvh-4.75rem)]">
+          <div data-lista class="flex h-full flex-col">
+            <div class="border-b border-linea px-5 py-4">
+              <h2 class="text-base font-semibold">Los ${departamentos.length} departamentos, del mejor al peor</h2>
+              <p class="mt-1 text-tinta-3">El puntaje va de 0, el peor, a 100, el mejor. Pulsa un departamento para ver más.</p>
+            </div>
+            <ol class="min-h-0 flex-1 p-2 pb-20 lg:overflow-y-auto"></ol>
           </div>
-          <div data-detalle hidden class="p-4">
-            <button type="button" data-volver class="boton">Ver todos los departamentos</button>
-            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4"><div data-simbolos class="empty:hidden"></div>
+          <div data-detalle hidden class="h-full p-5 pb-20 lg:overflow-y-auto">
+            <button type="button" data-volver class="boton">${ATRAS}Ver todos los departamentos</button>
+            <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4"><div data-simbolos class="empty:hidden"></div>
             <div class="min-w-0 flex-1 basis-40"><h2 tabindex="-1" class="text-xl leading-tight font-semibold outline-none"></h2>
-            <p data-habitantes class="mt-1 text-tinta-3"></p></div></div>
-            <p class="mt-4 flex items-baseline gap-3"><span data-puntaje class="text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-puesto class="text-tinta-3"></span></p>
-            <ul class="-mx-2 mt-4 grid grid-cols-[minmax(0,1fr)] gap-1 2xl:grid-cols-2 2xl:gap-x-3"></ul>
+            <p data-habitantes class="mt-1 text-tinta-3"></p>
+            <button type="button" data-municipios class="enlace mt-2 min-h-8 pointer-coarse:min-h-11">Ver sus municipios</button></div></div>
+            <section class="mt-6 border-t border-linea pt-5">
+              <h3 data-que class="text-base font-semibold"></h3>
+              <p class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span data-puntaje class="text-[36px] @md:text-[44px] leading-none font-semibold tracking-tight text-tinta tabular-nums"></span><span data-puesto class="text-tinta-3"></span></p>
+              <div data-mas></div>
+            </section>
+            <section class="mt-6 border-t border-linea pt-5">
+              <h3 class="text-base font-semibold">Todos sus temas</h3>
+              <p class="mt-1 text-tinta-3">Pulsa un tema para ver más.</p>
+              <ul class="-mx-2 mt-2 space-y-1"></ul>
+            </section>
           </div>
         </div>
       </aside>
@@ -198,16 +211,18 @@ const filas = new Map(
   departamentos.map((d) => {
     const li = document.createElement('li');
     li.className = 'relative bg-panel';
-    li.innerHTML = `<button type="button" data-codigo="${d.codigo}" class="fila grid min-h-9 w-full grid-cols-[1.5rem_auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-2 py-1.5 text-left pointer-coarse:min-h-11">
-      <span class="text-xs text-tinta-3 tabular-nums"></span>${bandera(d.codigo, 'h-4 w-6')}<span class="truncate text-tinta">${d.nombre}</span><span class="font-medium tabular-nums"></span><span class="muestra"></span></button>`;
-    const boton = li.querySelector('button')!;
-    const [puesto, , , dato, muestra] = [...boton.children] as HTMLElement[];
-    return [d.codigo, { li, boton, puesto: puesto!, dato: dato!, muestra: muestra! }];
+    li.innerHTML = `<button type="button" data-codigo="${d.codigo}" class="fila grid w-full grid-cols-[1.5rem_auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-2 py-2.5 text-left @xl:grid-cols-[1.5rem_auto_minmax(0,1fr)_minmax(5rem,22%)_7.5rem_auto] @xl:gap-x-3 @xl:px-3">
+      <span data-lugar class="text-tinta-3 tabular-nums"></span>${bandera(d.codigo, 'h-6 w-9')}
+      <span class="min-w-0"><span class="block text-base leading-snug font-medium text-tinta">${d.nombre}</span><span data-nota class="hidden text-tinta-3 @md:block"></span></span>
+      <span data-pista class="hidden h-1.5 overflow-hidden rounded-full bg-relleno-2 @xl:block"><span class="relleno-barra" style="width:0"></span></span>
+      <span class="max-w-22 text-right tabular-nums @md:max-w-none"><span data-dato class="block text-base font-semibold text-tinta"></span><span data-nivel class="block text-tinta-3"></span></span>${FLECHA}</button>`;
+    const q = (s: string) => li.querySelector<HTMLElement>(s)!;
+    return [d.codigo, { li, boton: li.querySelector('button')!, puesto: q('[data-lugar]'), nota: q('[data-nota]'), pista: q('[data-pista]'), barra: q('.relleno-barra'), dato: q('[data-dato]'), nivel: q('[data-nivel]') }];
   }),
 );
 
 const $d = (s: string) => verDetalle.querySelector<HTMLElement>(s)!;
-const cabecera = { nombre: $d('h2'), habitantes: $d('[data-habitantes]'), puntaje: $d('[data-puntaje]'), puesto: $d('[data-puesto]') };
+const cabecera = { nombre: $d('h2'), habitantes: $d('[data-habitantes]'), puntaje: $d('[data-puntaje]'), puesto: $d('[data-puesto]'), que: $d('[data-que]'), mas: $d('[data-mas]') };
 const filasTema = temas.map((t) => {
   const li = document.createElement('li');
   li.innerHTML = `<button type="button" data-vista="${t.id}" class="fila w-full space-y-1.5 px-2 py-2.5 text-left">
@@ -224,6 +239,7 @@ function elegir(codigo: string | null) {
   elegido = codigo;
   pintar();
   if (codigo) {
+    verDetalle.scrollTop = 0;
     cabecera.nombre.focus({ preventScroll: true });
     if (panel.getBoundingClientRect().top > innerHeight * 0.7) panel.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth' });
   } else if (anterior) {
@@ -235,19 +251,54 @@ panel.addEventListener('click', (e) => {
   const b = (e.target as Element).closest('button');
   if (!b) return;
   if (b.dataset.volver !== undefined) return elegir(null);
+  if (b.dataset.municipios !== undefined) return ir({ vista: 'municipio', foco: elegido! });
   if (b.dataset.codigo) return elegir(b.dataset.codigo);
   if (b.dataset.vista) {
     vista = b.dataset.vista as Vista;
     pintar();
+    // Lo que cambia está arriba del todo de la ficha.
+    const calma: ScrollBehavior = reducido() ? 'auto' : 'smooth';
+    verDetalle.scrollTo({ top: 0, behavior: calma });
+    if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: calma });
   }
 });
 panel.addEventListener('pointerover', (e) => mapa.resaltar((e.target as Element).closest<HTMLElement>('[data-codigo]')?.dataset.codigo ?? null));
 panel.addEventListener('pointerleave', () => mapa.resaltar(null));
 
+/** Los temas de un departamento, del que mejor le va al que peor. */
+const notasDe = (codigo: string) =>
+  temas.flatMap((t) => { const n = porTema.get(t.id)!.get(codigo) ?? null; return n === null ? [] : [{ t, n }]; }).sort((a, b) => b.n - a.n);
+
+/** Cómo queda un departamento frente a los demás en lo que se está mirando. */
+function comparacion(d: Departamento, p: Map<string, number | null>): string {
+  const t = temaActual();
+  const n = p.get(d.codigo) ?? null;
+  if (n === null) return '<p class="mt-3 text-base">Las fuentes que usa Melipo no tienen este dato.</p>';
+  const texto = (x: Departamento) => (t ? valor(t, x.valores[t.id]) : `${Math.round(p.get(x.codigo)!)} de 100`);
+  const cuenta = (x: Departamento) => (t ? x.valores[t.id]! * (t.masEsMejor ? 1 : -1) : p.get(x.codigo)!);
+  const orden = departamentos.filter((x) => (p.get(x.codigo) ?? null) !== null).sort((a, b) => cuenta(b) - cuenta(a) || a.nombre.localeCompare(b.nombre, 'es'));
+  const aqui = orden.indexOf(d), mitad = cuantil(orden.map((x) => Math.abs(cuenta(x))).sort((a, b) => a - b), 0.5);
+  const peores = orden.filter((x) => cuenta(x) < cuenta(d)).length;
+  const fila = (que: string, x: Departamento) => `<li><button type="button" data-codigo="${x.codigo}" class="fila flex w-full items-center gap-3 px-2 py-2 text-left pointer-coarse:min-h-11">${bandera(x.codigo, 'h-5 w-7.5')}<span class="min-w-0 flex-1"><span class="block text-xs text-tinta-3">${que}</span><span class="block truncate font-medium text-tinta">${x.nombre}</span></span><span class="font-medium tabular-nums">${texto(x)}</span>${FLECHA}</button></li>`;
+  const notas = notasDe(d.codigo);
+  const lista = (x: typeof notas) => x.map((y) => y.t.nombre.toLowerCase()).join(' y ');
+  return `<p class="mt-3 text-base">Está mejor que ${peores} de los otros ${orden.length - 1} departamentos. En la mitad del país: ${t ? valor(t, mitad) : `${Math.round(mitad)} de 100`}.</p>
+    ${t ? `<p class="mt-1 text-tinta-3">${t.explicacion} ${t.masEsMejor ? 'Más alto es mejor.' : 'Más bajo es mejor.'}</p>` : `<p class="mt-1 text-base">Le va mejor en ${lista(notas.slice(0, 2))}. Le va peor en ${lista(notas.slice(-2).reverse())}.</p>`}
+    <div class="mt-5" aria-hidden="true"><div class="puntos">${orden.map((x) => `<span style="left:${p.get(x.codigo)}%"${x === d ? ' class="aqui"' : ''}></span>`).join('')}</div>
+      <div class="mt-1 flex justify-between text-xs text-tinta-3"><span>Peor</span><span>Cada punto es un departamento</span><span>Mejor</span></div></div>
+    <ul class="-mx-2 mt-4 grid gap-1 @xl:grid-cols-2">${[
+      ...(aqui > 1 ? [fila('El mejor', orden[0]!)] : []),
+      ...(aqui > 0 ? [fila('Justo por encima', orden[aqui - 1]!)] : []),
+      ...(aqui < orden.length - 1 ? [fila('Justo por debajo', orden[aqui + 1]!)] : []),
+      ...(aqui < orden.length - 2 ? [fila('El peor', orden.at(-1)!)] : []),
+    ].join('')}</ul>
+    ${t ? `<p class="mt-3 text-tinta-3">Fuente: <a class="enlace" href="${t.url}" target="_blank" rel="noreferrer">${t.fuente}, ${t.anio}<span class="sr-only"> (otra pestaña)</span></a></p>` : ''}`;
+}
+
 function pintarLista(p: Map<string, number | null>) {
   const t = temaActual();
-  const lugar = puestos(p);
-  const orden = [...departamentos].sort((a, b) => (p.get(b.codigo) ?? -1) - (p.get(a.codigo) ?? -1) || a.nombre.localeCompare(b.nombre, 'es'));
+  const lugar = t ? lugares.get(t.id)! : puestos(p);
+  const orden = [...departamentos].sort((a, b) => (lugar.get(a.codigo) ?? 99) - (lugar.get(b.codigo) ?? 99) || a.nombre.localeCompare(b.nombre, 'es'));
   // Primero el orden: mover un elemento corta las transiciones que tenga en marcha.
   reordenar(ol, orden.map((d) => filas.get(d.codigo)!.li));
   for (const d of departamentos) {
@@ -257,15 +308,20 @@ function pintarLista(p: Map<string, number | null>) {
     if (t) cambiar(f.dato, valor(t, d.valores[t.id]));
     else if (n === null) cambiar(f.dato, 'Sin puntaje');
     else contar(f.dato, n);
-    f.muestra.style.backgroundColor = color(n) ?? '';
-    f.muestra.classList.toggle('sin-dato', n === null);
+    cambiar(f.nivel, n === null ? '' : t ? `${Math.round(n)} de 100` : 'de 100');
+    const notas = notasDe(d.codigo);
+    cambiar(f.nota, t ? `${regionDe(d.codigo)!.nombre} · ${d.poblacion.toLocaleString('es-CO')} habitantes`
+      : `Mejor en ${notas[0]!.t.nombre.toLowerCase()}, peor en ${notas.at(-1)!.t.nombre.toLowerCase()}`);
+    f.barra.style.width = `${n === null ? 0 : Math.max(2, n)}%`;
+    f.pista.classList.toggle('sin-dato', n === null);
   }
 }
 
-function pintarDetalle(codigo: string) {
+function pintarDetalle(codigo: string, puntos: Map<string, number | null>) {
   const d = porCodigo.get(codigo)!;
-  const g = generales.get(codigo) ?? null;
-  const lugar = puestos(generales);
+  const t = temaActual();
+  const g = puntos.get(codigo) ?? null;
+  const lugar = t ? lugares.get(t.id)! : puestos(puntos);
   cambiar(cabecera.nombre, d.nombre);
   // Solo al cambiar de lugar: repintar por un tema haría parpadear las imágenes.
   const dibujos = $d('[data-simbolos]');
@@ -273,16 +329,19 @@ function pintarDetalle(codigo: string) {
     dibujos.dataset.simbolos = codigo;
     dibujos.innerHTML = simbolos(codigo, d.nombre);
   }
-  cambiar(cabecera.habitantes, `${d.poblacion.toLocaleString('es-CO')} habitantes`);
-  if (g === null) cambiar(cabecera.puntaje, '–');
+  cambiar(cabecera.habitantes, `Región ${regionDe(codigo)!.nombre} · ${d.poblacion.toLocaleString('es-CO')} habitantes`);
+  cambiar(cabecera.que, t ? `${t.indicador}, ${t.anio}` : 'Puntaje general');
+  if (t) cambiar(cabecera.puntaje, valor(t, d.valores[t.id]));
+  else if (g === null) cambiar(cabecera.puntaje, '–');
   else contar(cabecera.puntaje, g);
-  cambiar(cabecera.puesto, g === null ? 'Sin puntaje general' : `de 100 · puesto ${lugar.get(codigo)} de ${lugar.size}`);
+  cambiar(cabecera.puesto, g === null ? '' : `${t ? '' : 'de 100 · '}puesto ${lugar.get(codigo)} de ${lugar.size}`);
+  cabecera.mas.innerHTML = comparacion(d, puntos);
   for (const f of filasTema) {
     const p = porTema.get(f.tema.id)!;
     const n = p.get(codigo) ?? null;
     f.boton.setAttribute('aria-pressed', String(vista === f.tema.id));
     cambiar(f.dato, valor(f.tema, d.valores[f.tema.id]));
-    cambiar(f.puesto, n === null ? '' : `Puesto ${puestos(p).get(codigo)}`);
+    cambiar(f.puesto, n === null ? '' : `Puesto ${lugares.get(f.tema.id)!.get(codigo)}`);
     f.barra.style.width = `${n === null ? 0 : Math.max(2, n)}%`;
     f.pista.classList.toggle('sin-dato', n === null);
   }
@@ -340,7 +399,7 @@ function pintar() {
   mapa.pintar((c) => color(p.get(c) ?? null), elegido, `Mapa de Colombia por departamentos: ${titulo}. Los mismos valores están en la lista.`);
   if (elegido) {
     mostrar(true);
-    pintarDetalle(elegido);
+    pintarDetalle(elegido, p);
     pintarLista(p);
   } else {
     pintarLista(p);

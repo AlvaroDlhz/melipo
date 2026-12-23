@@ -60,3 +60,7 @@ export function puestos(puntajes: Map<string, number | null>): Map<string, numbe
   });
   return r;
 }
+
+/** Puesto en un tema, según el dato y no el puntaje: así dos extremos recortados no empatan. */
+export const puestosDe = (t: Tema, departamentos: Departamento[]) =>
+  puestos(new Map(departamentos.map((d) => { const v = d.valores[t.id]; return [d.codigo, v === null ? null : t.masEsMejor ? v : -v]; })));

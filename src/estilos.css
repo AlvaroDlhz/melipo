@@ -77,6 +77,9 @@
     .tema[aria-pressed='true'], .tema[aria-pressed='true']:hover { @apply bg-relleno text-tinta; border-color: rgb(255 255 255 / 0.36); }
   }
 
+  .campo { @apply h-11 min-w-0 flex-1 rounded-control border border-linea-2 bg-lienzo px-3 text-base text-tinta placeholder:text-tinta-3; transition: border-color var(--rapida); }
+  .campo:hover { border-color: rgb(255 255 255 / 0.36); }
+
   .tarjeta { @apply rounded-tarjeta border border-linea bg-panel; }
 
   .pestana { @apply h-full shrink-0 px-3 font-medium whitespace-nowrap text-tinta-3; transition: color var(--rapida), background var(--rapida); }
@@ -169,7 +172,11 @@
   .enlace { @apply text-tinta-2 underline underline-offset-4; transition: color var(--rapida); }
   .enlace:hover { @apply text-tinta; }
 
-  .muestra { @apply size-3 shrink-0 rounded-[3px]; transition: background-color var(--datos); }
+  /* Un punto por departamento, de peor a mejor. */
+  .puntos { @apply relative mx-2 h-6; }
+  .puntos::before { content: ''; @apply absolute inset-x-0 top-1/2 h-px bg-linea-2; }
+  .puntos > span { @apply absolute top-1/2 size-2.5 -translate-1/2 rounded-full border-2 border-panel bg-adorno; }
+  .puntos > .aqui { @apply z-1 size-4.5 bg-tinta; }
   .relleno-barra { @apply block h-full rounded-full bg-tinta-2; transition: width var(--datos); }
   .sin-dato {
     background-color: var(--color-panel);

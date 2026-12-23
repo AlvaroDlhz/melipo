@@ -6,7 +6,7 @@ import crudo from './datos/colombia.json';
 import { cifras, ULTIMO_ANIO } from './ejemplo';
 import { personas } from './personas';
 import { ayudas, cargos, grupos, relaciones, type Cargo } from './poder.datos';
-import { normalizar, puestos } from './puntaje';
+import { normalizar, puestos, puestosDe } from './puntaje';
 import type { EnChat } from './secciones/base';
 import type { Datos, Departamento, Tema, TemaId } from './tipos';
 
@@ -116,7 +116,7 @@ const minuscula = (s: string) => s[0]!.toLowerCase() + s.slice(1);
 const fuente = (t: Tema) => ({ texto: `Fuente: ${t.fuente}, ${t.anio}`, url: t.url });
 
 function deTemaYDepto(t: Tema, d: Departamento): Respuesta {
-  const p = puestos(porTema.get(t.id)!);
+  const p = puestosDe(t, departamentos);
   const v = d.valores[t.id];
   const enlaces = [{ texto: `Ver ${d.nombre} en el mapa`, ir: { vista: t.id, departamento: d.codigo } }, fuente(t)];
   if (v === null) return { texto: [`Melipo no tiene el dato de ${t.nombre.toLowerCase()} de ${d.nombre}.`], enlaces };
@@ -141,7 +141,7 @@ function deDepto(d: Departamento, generales: Map<string, number | null>): Respue
   const g = generales.get(d.codigo) ?? null;
   const p = puestos(generales);
   const orden = temas.flatMap((t) => { const n = porTema.get(t.id)!.get(d.codigo) ?? null; return n === null ? [] : [{ t, n }]; }).sort((a, b) => b.n - a.n);
-  const fila = ({ t }: { t: Tema }): [string, string] => [t.nombre, `${valor(t, d.valores[t.id])} · puesto ${puestos(porTema.get(t.id)!).get(d.codigo)}`];
+  const fila = ({ t }: { t: Tema }): [string, string] => [t.nombre, `${valor(t, d.valores[t.id])} · puesto ${puestosDe(t, departamentos).get(d.codigo)}`];
   return {
     texto: [
       `${d.nombre} tiene ${numero(d.poblacion, 0)} habitantes${g === null ? '.' : ` y un puntaje general de ${Math.round(g)} de 100: puesto ${p.get(d.codigo)} de ${p.size}.`}`,
