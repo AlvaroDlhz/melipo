@@ -1,14 +1,16 @@
 // CONTRATOS Y EMPRESAS INVENTADOS. Los municipios y las entidades existen, pero
 // ninguno de estos contratos es real. Las alertas no se escriben a mano: se calculan.
 
+import { codigoDe } from './territorio';
+
 /** Fecha de los datos. Fija, para que las cuentas no cambien solas cada día. */
 export const HOY = '2026-12-01';
 
 export type Modo = 'abierto' | 'directo';
 export interface Contrato {
   id: string;
-  /** null: es nacional, sirve a varios lugares. */
-  municipio: string | null;
+  /** Municipio (5 cifras), o 'co' si es para varios lugares del país. */
+  codigo: string;
   tipo: 'obra' | 'compra' | 'servicio';
   que: string;
   entidad: string;
@@ -30,7 +32,8 @@ export const empresas: Record<string, string> = {
   mirlo: 'Suministros Mirlo Azul', luciernaga: 'Redes Luciérnaga Sur', yarumo: 'Salud Flor de Yarumo', guacharaca: 'Obras Guacharaca',
 };
 
-type Fila = [municipio: string | null, tipo: Contrato['tipo'], que: string, entidad: string, empresa: string, valor: number, inicio: string, fin: string, compitieron: number, avance: number, pagado: number];
+/** El lugar es un id de `lugares.ts`, un código de municipio o null si es para varios lugares. */
+type Fila = [lugar: string | null, tipo: Contrato['tipo'], que: string, entidad: string, empresa: string, valor: number, inicio: string, fin: string, compitieron: number, avance: number, pagado: number];
 const filas: Fila[] = [
   ['medellin', 'obra', 'Arreglo de 12 calles', 'Alcaldía de Medellín', 'morrocoy', 8400, '2026-02-01', '2027-01-31', 6, 84, 80],
   ['medellin', 'compra', 'Computadores para 40 colegios', 'Alcaldía de Medellín', 'luciernaga', 5200, '2026-03-02', '2026-09-30', 4, 100, 100],
@@ -52,14 +55,26 @@ const filas: Fila[] = [
   ['barrancabermeja', 'obra', 'Planta para limpiar aguas sucias', 'Alcaldía de Barrancabermeja', 'caracoli', 41000, '2026-01-13', '2028-06-30', 4, 35, 38],
   ['cali', 'servicio', 'Arreglo y cuidado de semáforos', 'Alcaldía de Cali', 'luciernaga', 4600, '2026-04-01', '2027-03-31', 0, 68, 66],
   ['cali', 'obra', 'Parque y canchas en el oriente', 'Alcaldía de Cali', 'nisperos', 9300, '2026-03-02', '2026-12-10', 8, 97, 92],
+  ['05088', 'obra', 'Arreglo del parque principal', 'Alcaldía de Bello', 'nisperos', 3100, '2026-03-02', '2026-12-31', 5, 88, 80],
+  ['05266', 'servicio', 'Cuidado de árboles y jardines', 'Alcaldía de Envigado', 'guacharaca', 1200, '2026-02-02', '2026-12-31', 4, 90, 85],
+  ['05615', 'obra', 'Vía entre veredas', 'Gobernación de Antioquia', 'morrocoy', 14800, '2026-01-13', '2027-08-31', 6, 52, 50],
+  ['05837', 'obra', 'Agua potable para el puerto', 'Gobernación de Antioquia', 'caracoli', 19500, '2025-10-01', '2026-11-20', 2, 70, 74],
+  ['08433', 'obra', 'Colegio nuevo', 'Gobernación del Atlántico', 'nisperos', 11900, '2026-02-02', '2027-05-31', 5, 63, 60],
+  ['13430', 'compra', 'Ambulancia para el hospital', 'Gobernación de Bolívar', 'yarumo', 900, '2026-06-01', '2026-10-15', 3, 100, 100],
+  ['15238', 'obra', 'Terminal de buses', 'Alcaldía de Duitama', 'nisperos', 5400, '2026-04-01', '2027-06-30', 4, 55, 50],
+  ['15759', 'servicio', 'Comida para los colegios', 'Alcaldía de Sogamoso', 'curuba', 2300, '2026-02-02', '2026-12-15', 3, 94, 90],
+  ['68307', 'obra', 'Arreglo de andenes', 'Alcaldía de Girón', 'guacharaca', 1800, '2026-05-04', '2026-12-20', 6, 89, 80],
+  ['68679', 'servicio', 'Luces de calles y parques', 'Alcaldía de San Gil', 'luciernaga', 1100, '2026-07-01', '2027-06-30', 2, 45, 40],
+  ['76834', 'compra', 'Medicinas para puestos de salud', 'Alcaldía de Tuluá', 'yarumo', 1600, '2026-05-04', '2026-12-31', 5, 90, 88],
+  ['76892', 'obra', 'Muro para contener el río', 'Gobernación del Valle del Cauca', 'guacharaca', 8700, '2026-03-02', '2027-02-28', 1, 80, 75],
   [null, 'obra', 'Arreglo de 60 km de carretera', 'Instituto Nacional de Vías', 'morrocoy', 186000, '2025-03-03', '2027-12-31', 3, 62, 60],
   [null, 'servicio', 'Internet para 500 escuelas rurales', 'Ministerio de Educación', 'luciernaga', 94000, '2026-01-13', '2027-06-30', 1, 30, 62],
   [null, 'compra', 'Vacunas para todo el país', 'Ministerio de Salud', 'yarumo', 72000, '2026-01-13', '2026-12-31', 0, 95, 95],
   [null, 'servicio', 'Comida para niños pequeños', 'Instituto de Bienestar Familiar', 'curuba', 128000, '2026-01-13', '2026-12-20', 9, 96, 94],
 ];
 
-export const contratos: Contrato[] = filas.map(([municipio, tipo, que, entidad, empresa, valor, inicio, fin, compitieron, avance, pagado], i) => ({
-  id: `c${i + 1}`, municipio, tipo, que, entidad, empresa, valor, inicio, fin, modo: compitieron ? 'abierto' : 'directo', compitieron, avance, pagado,
+export const contratos: Contrato[] = filas.map(([lugar, tipo, que, entidad, empresa, valor, inicio, fin, compitieron, avance, pagado], i) => ({
+  id: `c${i + 1}`, codigo: lugar ? codigoDe(lugar) : 'co', tipo, que, entidad, empresa, valor, inicio, fin, modo: compitieron ? 'abierto' : 'directo', compitieron, avance, pagado,
 }));
 
 const dias = (desde: string, hasta: string) => (Date.parse(hasta) - Date.parse(desde)) / 864e5;
@@ -90,6 +105,9 @@ export function alertas(c: Contrato): Alerta[] {
 }
 
 export const suma = (lista: Contrato[]) => lista.reduce((t, c) => t + c.valor, 0);
+/** Los contratos de un departamento, un municipio o, con 'co', los que sirven a varios lugares. */
+export const enLugar = (codigo: string) => contratos.filter((c) => c.codigo.startsWith(codigo));
+export const entidades = [...new Set(contratos.map((c) => c.entidad))];
 /** Las empresas, de la que más recibe a la que menos. */
 export const porEmpresa = () =>
   Object.entries(empresas)

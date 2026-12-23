@@ -70,6 +70,10 @@ Baja por niveles: país, región, departamento, municipio y pueblo. `bun run geo
 - Nuevo Belén de Bajirá no tiene mapa ni población: es posterior a los límites que se usan. El territorio de Mapiripana se dibuja dentro de Barrancominas.
 - Faltan barrios, comunas y veredas.
 
+## Contratos
+
+Se pueden mirar por lugar (departamento y municipio), por quién paga, por quién recibe o solo los que tienen alertas. Cada lugar, entidad, empresa y contrato tiene su página. Los contratos y las empresas son **inventados** y están en `src/secciones/contratos.datos.ts`; las alertas se calculan con las reglas de ese archivo.
+
 ## Secciones de ejemplo
 
 Presupuesto, Contratos, Regalías, Elecciones, Promesas y resultados, Reportes y propuestas y los servicios de Mi municipio usan datos **inventados**; la sección Fuentes dice qué es oficial y qué no. Cada una vive en `src/secciones/<nombre>.ts` y sus datos en `<nombre>.datos.ts`. Lo que alguien escribe en Reportes y propuestas se queda en su navegador: no se envía a ninguna parte.
