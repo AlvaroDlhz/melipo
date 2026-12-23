@@ -3,11 +3,15 @@ import crudo from './datos/colombia.json';
 import { crearMapa } from './mapa';
 import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento';
 import { crearPanorama } from './panorama';
+import { crearPoder } from './poder';
 import { general, normalizar, puestos, type Pesos } from './puntaje';
 import type { Datos, Tema, TemaId } from './tipos';
 
 const { temas, departamentos, generado } = crudo as Datos;
-type Vista = 'panorama' | 'general' | TemaId;
+/** Vistas de todo el país, sin mapa. */
+const PAIS = ['panorama', 'poder'] as const;
+type Vista = (typeof PAIS)[number] | 'general' | TemaId;
+const esPais = (v: Vista): v is (typeof PAIS)[number] => (PAIS as readonly string[]).includes(v);
 
 const porCodigo = new Map(departamentos.map((d) => [d.codigo, d]));
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
@@ -26,7 +30,7 @@ const valor = (t: Tema, v: number | null) => {
 };
 const temaActual = () => temas.find((t) => t.id === vista);
 const puntajes = () =>
-  vista === 'general' || vista === 'panorama'
+  vista === 'general' || esPais(vista)
     ? new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]))
     : porTema.get(vista)!;
 
@@ -41,10 +45,10 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <nav id="vistas" aria-label="Vistas" class="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0"></nav>
     </header>
 
-    <div class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6">
-    <main>
+    <main class="min-w-0">
     <div id="panorama"></div>
-    <div id="departamentos">
+    <div id="poder" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6"></div>
+    <div id="departamentos" hidden class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6">
     <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section>
         <h2 id="titulo" class="text-xl leading-tight font-semibold"></h2>
@@ -91,7 +95,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     </footer>
     </div>
     </main>
-    </div>
   </div>
   <div id="globo" aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-10 rounded-control border border-linea-2 bg-relleno px-3 py-2 shadow-[0_1px_3px_rgb(0_0_0/0.5)]"></div>
 `;
@@ -113,8 +116,9 @@ const mapa = crearMapa(elegir, (codigo, e) => {
 });
 $('mapa').append(mapa.svg);
 $('panorama').append(crearPanorama());
+$('poder').append(crearPoder());
 
-const vistas: [Vista, string][] = [['panorama', 'Panorama'], ['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
+const vistas: [Vista, string][] = [['panorama', 'Panorama'], ['poder', 'Ramas del poder'], ['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
 for (const [id, nombre] of vistas) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -122,8 +126,8 @@ for (const [id, nombre] of vistas) {
   b.dataset.vista = id;
   b.className = 'boton tema';
   b.addEventListener('click', () => {
-    // Al pasar del panorama a los departamentos, o al revés, se empieza por arriba.
-    if ((vista === 'panorama') !== (id === 'panorama')) scrollTo(0, 0);
+    // Solo entre temas del mapa se conserva la posición: lo demás empieza por arriba.
+    if (id !== vista && (esPais(vista) || esPais(id))) scrollTo(0, 0);
     vista = id;
     pintar();
   });
@@ -268,8 +272,8 @@ function mostrar(detalle: boolean) {
 
 function pintar() {
   for (const b of $('vistas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
-  $('panorama').hidden = vista !== 'panorama';
-  $('departamentos').hidden = vista === 'panorama';
+  for (const v of PAIS) $(v).hidden = vista !== v;
+  $('departamentos').hidden = esPais(vista);
   const t = temaActual();
   const p = puntajes();
   const titulo = t ? `${t.indicador}, ${t.anio}` : 'Puntaje general de los nueve temas';

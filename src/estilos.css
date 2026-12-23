@@ -77,11 +77,29 @@
 
   .tarjeta { @apply rounded-tarjeta border border-linea bg-panel; }
 
-  .pestana { @apply min-h-10 shrink-0 rounded-t-control px-3 font-medium whitespace-nowrap text-tinta-3 pointer-coarse:min-h-11; transition: color var(--rapida), background var(--rapida); }
-  .pestana:hover { @apply bg-panel text-tinta; }
+  .pestana { @apply h-full shrink-0 px-3 font-medium whitespace-nowrap text-tinta-3; transition: color var(--rapida), background var(--rapida); }
+  .pestana:hover { @apply text-tinta; }
   .pestana[aria-selected='true'] { @apply text-tinta; }
   .pestana:focus-visible { outline-offset: -2px; }
-  .marca-pestana { @apply absolute -bottom-px left-0 h-0.5 bg-tinta; transition: transform var(--d-lenta) var(--curva), width var(--d-lenta) var(--curva); }
+  .marca-pestana { @apply absolute bottom-0 left-0 h-0.5 bg-tinta; transition: transform var(--d-lenta) var(--curva), width var(--d-lenta) var(--curva); }
+
+  .etiqueta { @apply rounded-[5px] border border-linea-2 px-2 py-0.5 text-xs font-medium text-tinta-2; }
+
+  /* Esquema del poder: las líneas pasan por detrás de los cargos. */
+  .retrato { @apply grid shrink-0 place-items-center rounded-full bg-relleno-2 font-semibold text-tinta; }
+  .nodo {
+    @apply relative z-2 flex w-full items-center gap-3 rounded-[12px] border border-linea-2 bg-[#181818] p-2.5 text-left;
+    transition: background var(--rapida), border-color var(--rapida);
+  }
+  .nodo > * { transition: opacity var(--rapida); }
+  .nodo:hover, .nodo:active { @apply bg-relleno-2; }
+  .nodo.conectado { border-color: rgb(255 255 255 / 0.5); }
+  .nodo.lejano:not(:hover, :focus-visible) > * { opacity: 0.6; }
+  .nodo[aria-pressed='true'] { @apply border-primario bg-primario; }
+  /* Gana a los colores puestos en cada texto. */
+  .nodo[aria-pressed='true'] :not(.retrato, .retrato *) { color: var(--color-sobre-primario) !important; }
+  .nodo[aria-pressed='true'] .retrato { @apply bg-sobre-primario; }
+  .conexion { fill: none; stroke: currentColor; stroke-width: 1.5; }
 
   .ficha { @apply rounded-tarjeta border border-linea bg-panel; transition: background var(--rapida), border-color var(--rapida); }
   .ficha:hover { @apply border-linea-2 bg-[#181818]; }

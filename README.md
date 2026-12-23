@@ -29,6 +29,10 @@ Descarga todo de las fuentes públicas (datos.gov.co, DANE e IDEAM) y reescribe 
 
 La primera vista, «Panorama», reúne cifras de todo el país. Por ahora son **inventadas** para probar el diseño y están en `src/ejemplo.ts`. El mapa y los nueve temas sí usan datos oficiales.
 
+## Ramas del poder
+
+Resume cómo se organiza el Estado según la Constitución de 1991: qué hace cada cargo, cómo llega y con quién se relaciona. Está en `src/poder.datos.ts`. Las funciones están simplificadas y los nombres de las personas son inventados.
+
 ## Cómo se calcula el puntaje
 
 1. Cada indicador se lleva a una escala de 0 a 100 comparando los departamentos entre sí. Los extremos se recortan en los percentiles 5 y 95.
