@@ -33,12 +33,9 @@ const puntajes = () =>
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
     <header class="flex flex-col gap-4 px-4 pt-6 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-linea lg:bg-panel lg:px-3 lg:py-5">
-      <div class="flex items-center gap-3 lg:px-2">
-        <img src="./icono.svg" alt="" class="size-10 lg:size-9" />
-        <div>
-          <p class="text-xl leading-tight font-semibold tracking-tight text-tinta">Melipo</p>
-          <h1 class="text-tinta-3 lg:text-xs">Colombia, departamento por departamento</h1>
-        </div>
+      <div class="flex items-center gap-2.5 lg:px-2">
+        <img src="./icono.svg" alt="" class="size-8" />
+        <h1 class="text-xl leading-tight font-semibold tracking-tight">Melipo</h1>
       </div>
       <p class="max-w-md text-tinta-3 lg:order-last lg:mt-auto lg:px-2 lg:text-xs">Nueve temas con datos oficiales. El puntaje compara a los departamentos entre sí: 100 es de los mejores del país, no una meta cumplida.</p>
       <nav id="vistas" aria-label="Vistas" class="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0"></nav>
