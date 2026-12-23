@@ -25,6 +25,10 @@ bun run datos
 
 Descarga todo de las fuentes públicas (datos.gov.co, DANE e IDEAM) y reescribe `src/datos/`. Los años y las consultas están en `scripts/datos.ts`; la web enlaza la fuente de cada indicador.
 
+## El panorama usa datos de ejemplo
+
+La primera vista, «Panorama», reúne cifras de todo el país. Por ahora son **inventadas** para probar el diseño y están en `src/ejemplo.ts`. El mapa y los nueve temas sí usan datos oficiales.
+
 ## Cómo se calcula el puntaje
 
 1. Cada indicador se lleva a una escala de 0 a 100 comparando los departamentos entre sí. Los extremos se recortan en los percentiles 5 y 95.

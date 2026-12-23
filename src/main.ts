@@ -2,11 +2,12 @@ import './estilos.css';
 import crudo from './datos/colombia.json';
 import { crearMapa } from './mapa';
 import { cambiar, contar, llega, reducido, reordenar, sale } from './movimiento';
+import { crearPanorama } from './panorama';
 import { general, normalizar, puestos, type Pesos } from './puntaje';
 import type { Datos, Tema, TemaId } from './tipos';
 
 const { temas, departamentos, generado } = crudo as Datos;
-type Vista = 'general' | TemaId;
+type Vista = 'panorama' | 'general' | TemaId;
 
 const porCodigo = new Map(departamentos.map((d) => [d.codigo, d]));
 const porTema = new Map(temas.map((t) => [t.id, normalizar(t, departamentos)]));
@@ -14,7 +15,7 @@ const pesos = Object.fromEntries(temas.map((t) => [t.id, 2])) as Pesos;
 const IMPORTANCIA = ['No cuenta', 'Poca', 'Normal', 'Mucha'];
 const COLORES = [1, 2, 3, 4, 5].map((n) => `var(--color-escala-${n})`);
 
-let vista: Vista = 'general';
+let vista: Vista = 'panorama';
 let elegido: string | null = null;
 
 const color = (p: number | null) => (p === null ? null : COLORES[Math.min(4, Math.floor(p / 20))]!);
@@ -25,7 +26,7 @@ const valor = (t: Tema, v: number | null) => {
 };
 const temaActual = () => temas.find((t) => t.id === vista);
 const puntajes = () =>
-  vista === 'general'
+  vista === 'general' || vista === 'panorama'
     ? new Map(departamentos.map((d) => [d.codigo, general(d.codigo, temas, porTema, pesos)]))
     : porTema.get(vista)!;
 
@@ -40,11 +41,14 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </div>
       </div>
       <p class="max-w-md text-tinta-3 lg:order-last lg:mt-auto lg:px-2 lg:text-xs">Nueve temas con datos oficiales. El puntaje compara a los departamentos entre sí: 100 es de los mejores del país, no una meta cumplida.</p>
-      <nav id="vistas" aria-label="Tema del mapa" class="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0"></nav>
+      <nav id="vistas" aria-label="Vistas" class="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0"></nav>
     </header>
 
     <div class="mx-auto w-full max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pt-6">
-    <main class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <main>
+    <div id="panorama"></div>
+    <div id="departamentos">
+    <div class="entra grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section>
         <h2 id="titulo" class="text-xl leading-tight font-semibold"></h2>
         <p id="explicacion" class="mt-2 max-w-prose text-tinta-3"></p>
@@ -79,7 +83,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           </div>
         </div>
       </aside>
-    </main>
+    </div>
 
     <footer class="mt-12 border-t border-linea pt-6 text-tinta-3">
       <h2 class="text-base font-semibold">De dónde salen los datos</h2>
@@ -88,6 +92,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       </ul>
       <p class="mt-4">Datos descargados el ${new Date(generado + 'T12:00').toLocaleDateString('es-CO', { dateStyle: 'long' })}. Los años cambian según el tema porque cada entidad publica a su ritmo.</p>
     </footer>
+    </div>
+    </main>
     </div>
   </div>
   <div id="globo" aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-10 rounded-control border border-linea-2 bg-relleno px-3 py-2 shadow-[0_1px_3px_rgb(0_0_0/0.5)]"></div>
@@ -109,15 +115,21 @@ const mapa = crearMapa(elegir, (codigo, e) => {
   globo.style.transform = `translate(${x}px, ${y}px)`;
 });
 $('mapa').append(mapa.svg);
+$('panorama').append(crearPanorama());
 
-const vistas: [Vista, string][] = [['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
+const vistas: [Vista, string][] = [['panorama', 'Panorama'], ['general', 'Puntaje general'], ...temas.map((t): [Vista, string] => [t.id, t.nombre])];
 for (const [id, nombre] of vistas) {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = nombre;
   b.dataset.vista = id;
   b.className = 'boton tema';
-  b.addEventListener('click', () => { vista = id; pintar(); });
+  b.addEventListener('click', () => {
+    // Al pasar del panorama a los departamentos, o al revés, se empieza por arriba.
+    if ((vista === 'panorama') !== (id === 'panorama')) scrollTo(0, 0);
+    vista = id;
+    pintar();
+  });
   $('vistas').append(b);
 }
 
@@ -258,9 +270,11 @@ function mostrar(detalle: boolean) {
 }
 
 function pintar() {
+  for (const b of $('vistas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
+  $('panorama').hidden = vista !== 'panorama';
+  $('departamentos').hidden = vista === 'panorama';
   const t = temaActual();
   const p = puntajes();
-  for (const b of $('vistas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vista === vista));
   const titulo = t ? `${t.indicador}, ${t.anio}` : 'Puntaje general de los nueve temas';
   cambiar($('titulo'), titulo);
   cambiar(

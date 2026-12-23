@@ -2,8 +2,7 @@
 // Nada espera a una animación: el contenido ya es el nuevo y solo se mueve lo
 // que se ve. Si algo cambia a mitad de camino, sigue desde donde iba.
 
-const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-export const reducido = () => quieto.matches;
+export const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Una variable de `estilos.css`; las duraciones van en milisegundos. */
 const variable = (nombre: string) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
@@ -97,4 +96,10 @@ export function reordenar(lista: HTMLElement, filas: HTMLElement[]) {
     const zIndex = salto > 0 ? 1 : 0;
     f.animate([{ transform: `translateY(${salto}px)`, zIndex }, { transform: 'none', zIndex }], opciones);
   });
+}
+
+/** Una línea que se dibuja de izquierda a derecha. */
+export function descubre(el: Element) {
+  if (reducido()) return;
+  el.animate([{ clipPath: 'inset(-10% 100% -10% 0)' }, { clipPath: 'inset(-10% 0 -10% 0)' }], { duration: ms('--d-datos'), easing: variable('--curva') });
 }

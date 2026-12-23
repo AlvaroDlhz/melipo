@@ -77,6 +77,12 @@
 
   .tarjeta { @apply rounded-tarjeta border border-linea bg-panel; }
 
+  .ficha { @apply rounded-tarjeta border border-linea bg-panel; transition: background var(--rapida), border-color var(--rapida); }
+  .ficha:hover { @apply border-linea-2 bg-[#181818]; }
+  .ficha:active { @apply bg-relleno; }
+  .ficha[aria-pressed='true'] { @apply bg-relleno; border-color: rgb(255 255 255 / 0.36); }
+  .linea { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
   .fila { @apply rounded-control; transition: background var(--rapida); }
   .fila:hover { @apply bg-relleno; }
   .fila:active { @apply bg-relleno-2; }
